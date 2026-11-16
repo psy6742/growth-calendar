@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EA">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>성장 캘린더</title>
+<style>
+:root{
+  --bg:#F6F3EA;
+  --card:#FFFFFF;
+  --ink:#1E293B;
+  --ink-soft:#495162;
+  --muted:#9A958A;
+  --line:#EEEADE;
+  --lav:#E7E4F4;
+  --lav-soft:#F1EFFA;
+  --ko:#5C7044;
+  --ko-bg:#EEF2E4;
+  --en:#48627F;
+  --en-bg:#E9EFF7;
+  --warn:#B4574A;
+  --warn-bg:#FBEAE7;
+  --amber:#8A5A12;
+  --amber-bg:#FBF0DC;
+  --good:#3E7C74;
+  --good-bg:#E5F1EF;
+  --radius:22px;
+  --shadow:0 2px 12px rgba(30,41,59,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+img{display:block}
+.hidden{display:none !important}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 118px}
+@media(min-width:600px){#app{padding-top:30px}}
+
+/* ---------- header ---------- */
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;padding:0 2px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{font-size:22px;line-height:1}
+h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:var(--shadow);flex:0 0 auto;
+}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:20px;height:20px}
+
+.seg{display:flex;gap:4px;background:#EDE9DD;border-radius:999px;padding:4px;margin:0 2px}
+.seg button{
+  flex:1;border-radius:999px;padding:9px 4px;font-size:13.5px;font-weight:700;color:#8A8577;
+  transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap;
+}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 5px rgba(30,41,59,.10)}
+.seg.mode{background:#E5E0D0;margin:0 2px 11px}
+.seg.mode button{padding:10px 2px;font-size:12.5px;color:#7B7567;letter-spacing:-.35px}
+.seg.mode button.on{background:var(--ink);color:#fff;box-shadow:0 2px 9px rgba(30,41,59,.22)}
+
+/* ---------- 아이 전환 ---------- */
+.kids-row{display:flex;align-items:center;gap:6px;margin:0 -8px 11px -16px;padding-left:16px}
+.kids-scroll{display:flex;gap:7px;overflow-x:auto;flex:0 1 auto;min-width:0;padding:1px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.kids-scroll::-webkit-scrollbar{display:none}
+.kid-chip{
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border-radius:999px;
+  padding:7px 13px;font-size:13px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
+  background:#fff;border:1.5px solid #E8E3D7;color:#6C7280;
+  transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
+}
+.kid-chip .kav{font-size:14px;line-height:1;margin-left:-1px}
+.kid-chip.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(30,41,59,.18)}
+.kid-chip.manage{border-style:dashed;border-color:#DAD4C4;background:#fff;color:#7A7566;font-weight:700;padding:7px 11px;font-size:12.5px;margin-right:8px;box-shadow:none}
+.kid-chip:active{transform:scale(.985)}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 16px}
+.card + .card{margin-top:14px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}
+.card-head h2{font-size:16.5px;font-weight:800;letter-spacing:-.3px}
+.card-head .sub{margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:600}
+.badge{
+  background:var(--lav);color:#3A3F58;font-size:12px;font-weight:800;
+  padding:3px 10px;border-radius:999px;white-space:nowrap;
+}
+.badge.soft{background:#F1EFEA;color:#7C7566}
+.mini-add{
+  font-size:12.5px;font-weight:800;color:var(--ink);background:#F4F1E8;
+  border-radius:999px;padding:8px 13px;white-space:nowrap;flex:0 0 auto;
+}
+.mini-add:active{background:#EBE7DA}
+
+/* ---------- 현재 상태 히어로 ---------- */
+.hero{padding:17px 16px 15px;position:relative;overflow:hidden}
+.hero::after{
+  content:'';position:absolute;right:-40px;top:-46px;width:150px;height:150px;border-radius:50%;
+  background:var(--kid-tint,#EFF3E7);opacity:.85;z-index:0;
+}
+.hero > *{position:relative;z-index:1}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hero-kid{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#7C8291}
+.hero-kid b{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.hero-kid .tagx{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#F1EFEA;color:#7C7566}
+.hero-age{display:flex;align-items:baseline;gap:7px;margin-top:5px;flex-wrap:wrap}
+.hero-age b{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.25}
+.hero-age span{font-size:12.5px;font-weight:700;color:#8A8577}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:#FBFAF6;border:1px solid #EEEAE0;border-radius:15px;padding:10px 8px 9px;text-align:center;min-width:0}
+.stat .sl{font-size:10.5px;font-weight:800;color:#9A958A;letter-spacing:-.1px}
+.stat .sv{display:block;font-size:19px;font-weight:800;letter-spacing:-.6px;margin-top:2px;line-height:1.2}
+.stat .sv small{font-size:11px;font-weight:700;color:#8E897C;margin-left:1px;letter-spacing:0}
+.stat .sb{margin-top:5px}
+.hero-foot{margin-top:12px;font-size:11.5px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hero-foot .dot{opacity:.5}
+
+.pstat{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:-.1px;white-space:nowrap}
+.pstat.mid{background:var(--lav-soft);color:#4A4370}
+.pstat.edge{background:var(--amber-bg);color:var(--amber)}
+.pstat.out{background:var(--warn-bg);color:var(--warn)}
+.pstat.none{background:#F3F1EA;color:#A8A294}
+
+/* 온보딩 */
+.onboard{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.onboard .ob-em{font-size:30px;line-height:1}
+.onboard h2{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.onboard p{font-size:13px;color:#8A8577;font-weight:600;line-height:1.55}
+.onboard .row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  border-radius:999px;padding:10px 15px;font-size:12.5px;font-weight:800;
+  background:#fff;border:1.4px solid #E5E0D2;color:var(--ink);
+}
+.pill.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill:active{opacity:.85}
+
+/* ---------- 측정 기록 목록 ---------- */
+.rec-list{display:flex;flex-direction:column;gap:9px}
+.rec{
+  display:block;width:100%;text-align:left;padding:12px 13px;border-radius:16px;
+  background:#FBFAF6;border:1px solid #EEEAE0;transition:background .12s;
+}
+.rec:active{background:#F4F1E8}
+.rec.dim{opacity:.72}
+.rec-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rec-date{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.rec-age{font-size:11.5px;font-weight:700;color:#9A958A;white-space:nowrap}
+.rec-vals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:9px}
+.rv{min-width:0}
+.rv .rl{font-size:10.5px;font-weight:800;color:#A8A294}
+.rv .rn{font-size:15.5px;font-weight:800;letter-spacing:-.4px;line-height:1.25;margin-top:1px}
+.rv .rn small{font-size:10.5px;font-weight:700;color:#8E897C;margin-left:1px}
+.rv .rb{margin-top:4px}
+.rec-note{margin-top:9px;font-size:12px;color:#7C8291;font-weight:600;line-height:1.5;word-break:keep-all}
+.rec-delta{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--ko);background:var(--ko-bg);padding:2px 6px;border-radius:6px}
+.rec-delta.w{color:var(--en);background:var(--en-bg)}
+
+.empty{
+  text-align:center;padding:26px 12px 22px;border-radius:16px;
+  background:#FBFAF5;border:1px dashed #E5E0D2;
+}
+.empty .em{font-size:26px;margin-bottom:8px}
+.empty p{font-size:13.5px;color:#8E897C;font-weight:600;line-height:1.55}
+.empty p + p{margin-top:3px;font-size:12px;color:#A8A294}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- 성장 곡선 ---------- */
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chart-title{display:flex;align-items:center;gap:8px;min-width:0}
+.chart-title h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.seg.metric{flex:0 0 auto;padding:3px;background:#EDE9DD;margin:0}
+.seg.metric button{padding:7px 12px;font-size:12px;letter-spacing:-.2px}
+.range-row{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px 2px;scrollbar-width:none}
+.range-row::-webkit-scrollbar{display:none}
+.rchip{
+  flex:0 0 auto;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;
+  border:1.4px solid #E8E3D7;background:#fff;color:#7C8291;white-space:nowrap;
+}
+.rchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#chartBox{margin-top:8px;position:relative;touch-action:manipulation}
+#chartBox svg{display:block;width:100%;height:auto;overflow:visible}
+.axis-txt{font-size:9.5px;font-weight:700;fill:#A8A294}
+.axis-txt.strong{fill:#7C8291}
+.pct-lbl{font-size:8.5px;font-weight:800;fill:#B7B2A5}
+.pct-lbl.mid{fill:#8A8577}
+.tip{
+  margin-top:12px;padding:12px 13px;border-radius:15px;background:#FBFAF6;border:1px solid #EEEAE0;
+}
+.tip-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tip-top b{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.tip-top span{font-size:11.5px;font-weight:700;color:#9A958A}
+.tip-vals{display:flex;gap:14px;align-items:baseline;margin-top:7px;flex-wrap:wrap}
+.tip-vals .tv{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.tip-vals .tv small{font-size:11px;font-weight:700;color:#8E897C;margin-left:1px}
+.tip-vals .tp{font-size:12px;font-weight:800;color:#6C7280}
+.tip-hint{font-size:11.5px;color:#A8A294;font-weight:600;margin-top:8px;line-height:1.5}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px;font-size:10.5px;font-weight:700;color:#9A958A}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.legend .me{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px currentColor;vertical-align:middle}
+
+/* ---------- 연간 추이 ---------- */
+.yr-list{display:flex;flex-direction:column;gap:11px}
+.yr-card{border:1px solid #EEEAE0;background:#FBFAF6;border-radius:17px;padding:13px}
+.yr-card.now{background:#fff;border-color:#DFD8E9;box-shadow:0 2px 10px rgba(30,41,59,.05)}
+.yr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.yr-title{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.yr-range{font-size:11px;color:#9A958A;font-weight:600;margin-top:2px}
+.yr-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--lav-soft);color:#4A4370;white-space:nowrap}
+.yr-badge.now{background:#E5F1EF;color:var(--good)}
+.mrow{margin-top:11px}
+.mrow + .mrow{margin-top:13px;padding-top:12px;border-top:1px dashed #E9E4D8}
+.mrow-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mrow-head .ml{font-size:11px;font-weight:800;color:#8A8577}
+.mrow-head .mv{font-size:12.5px;font-weight:800;letter-spacing:-.2px}
+.mrow-head .mv span{font-weight:700;color:#9A958A;font-size:11px}
+.bars{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.bar-row{display:flex;align-items:center;gap:7px}
+.bar-lb{font-size:9.5px;font-weight:800;color:#A8A294;width:40px;flex:0 0 auto;text-align:right}
+.bar-track{flex:1;height:9px;border-radius:999px;background:#EFEBE1;overflow:hidden;min-width:0}
+.bar-fill{height:100%;border-radius:999px;background:var(--kid,#5C7044);transition:width .3s}
+.bar-fill.ref{background:#C9C3E4}
+.bar-num{font-size:10px;font-weight:800;color:#7C8291;width:46px;flex:0 0 auto;text-align:right}
+.yr-note{margin-top:11px;font-size:11.5px;color:#8E897C;font-weight:600;line-height:1.5;display:flex;gap:6px;align-items:flex-start}
+.yr-note .em{flex:0 0 auto}
+.yr-foot{margin-top:12px;font-size:11px;color:#A8A294;font-weight:600;line-height:1.55;background:#FBFAF5;border:1px dashed #E5E0D2;border-radius:14px;padding:11px 12px}
+.sum-strip{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap}
+.sum-cell{flex:1;min-width:0;background:#FBFAF6;border:1px solid #EEEAE0;border-radius:14px;padding:9px 10px}
+.sum-cell .cl{font-size:10px;font-weight:800;color:#A8A294}
+.sum-cell .cv{font-size:13.5px;font-weight:800;letter-spacing:-.4px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- CTA ---------- */
+.cta-wrap{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 62%,rgba(246,243,234,0));
+  pointer-events:none;
+}
+.cta{
+  pointer-events:auto;display:block;width:100%;max-width:528px;margin:0 auto;
+  background:var(--ink);color:#fff;border-radius:16px;padding:16px;
+  font-size:15.5px;font-weight:800;letter-spacing:-.2px;
+  box-shadow:0 8px 22px rgba(30,41,59,.24);
+}
+.cta:active{transform:translateY(1px)}
+
+/* ---------- sheets ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(30,41,59,.42);animation:fade .18s ease}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;
+  background:var(--card);border-radius:26px 26px 0 0;
+  max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:0 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 34px rgba(30,41,59,.2);
+  animation:up .24s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.grab{width:38px;height:4px;border-radius:99px;background:#E2DED2;margin:9px auto 0}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 14px;position:sticky;top:0;background:#fff;z-index:3}
+.sheet-head h2{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.x{width:34px;height:34px;border-radius:50%;background:#F4F1E8;display:grid;place-items:center;font-size:16px;color:#6B7180}
+.sheet-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:-6px;margin-bottom:14px}
+
+.field{margin-bottom:14px}
+.field > label{display:block;font-size:12.5px;font-weight:800;color:#6C7280;margin-bottom:7px;letter-spacing:-.1px}
+.field .hint{font-size:11.5px;color:#A8A294;font-weight:600;margin-top:6px;line-height:1.5}
+.input{
+  width:100%;border:1.5px solid #E8E3D7;background:#FBFAF6;border-radius:14px;
+  padding:12px 14px;font-size:15px;color:var(--ink);font-family:inherit;appearance:none;
+}
+.input:focus{outline:none;border-color:var(--ink);background:#fff}
+.input::placeholder{color:#B7B2A5}
+textarea.input{resize:vertical;min-height:58px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unit-wrap{position:relative}
+.unit-wrap .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:800;color:#B7B2A5;pointer-events:none}
+.unit-wrap .input{padding-right:38px}
+.btn{
+  border-radius:14px;padding:12px 16px;font-size:14px;font-weight:800;
+  background:#F4F1E8;color:var(--ink);white-space:nowrap;
+}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.line{background:#fff;border:1.5px solid #E8E3D7}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:9px 12px;font-size:12.5px;border-radius:12px}
+.btn.danger{background:var(--warn-bg);color:var(--warn)}
+.save-bar{position:sticky;bottom:0;margin-top:12px;padding:14px 0 2px;background:#fff}
+.save-bar::before{content:'';position:absolute;left:0;right:0;top:-22px;height:22px;background:linear-gradient(to top,#fff 15%,rgba(255,255,255,0))}
+
+.lang-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang-btn{
+  border:1.5px solid #E8E3D7;background:#FBFAF6;border-radius:14px;
+  padding:12px 8px;font-weight:800;font-size:14px;color:#7C8291;
+}
+.lang-btn.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.lang-btn span{display:block;font-size:11px;font-weight:700;margin-top:2px;opacity:.72}
+
+.picker{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #E8E3D7}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.emo-pick{display:flex;gap:6px;flex-wrap:wrap}
+.emo-pick button{width:36px;height:36px;border-radius:12px;background:#FBFAF6;border:1.5px solid #EEEADE;font-size:17px;line-height:1}
+.emo-pick button.on{border-color:var(--ink);background:#fff}
+
+.kid-list{display:flex;flex-direction:column;gap:8px}
+.kid-row{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:11px 12px;border-radius:16px;background:#FBFAF6;border:1px solid #EEEAE0;
+}
+.kid-row:active{background:#F4F1E8}
+.kid-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.kid-meta{flex:1;min-width:0}
+.kid-meta b{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.kid-meta span{display:block;font-size:11.5px;color:#9A958A;font-weight:600;margin-top:1px;line-height:1.45;word-break:keep-all}
+.kid-go{font-size:12px;font-weight:800;color:#9A958A;flex:0 0 auto}
+.add-kid{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+.add-kid h3{font-size:13.5px;font-weight:800;margin-bottom:11px}
+
+.menu-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.menu-item{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:14px;border-radius:16px;background:#FBFAF6;border:1px solid #EEEAE0;
+}
+.menu-item:active{background:#F4F1E8}
+.menu-item .mi{font-size:19px;width:26px;text-align:center;flex:0 0 auto}
+.menu-item .mt{flex:1;min-width:0}
+.menu-item .mt b{display:block;font-size:14px;font-weight:800}
+.menu-item .mt span{display:block;font-size:11.5px;color:#9A958A;margin-top:2px;line-height:1.4}
+.menu-item.danger b{color:var(--warn)}
+.stats{display:flex;gap:8px;margin:2px 0 14px}
+.stat-box{flex:1;background:#FBFAF6;border:1px solid #EEEAE0;border-radius:14px;padding:11px 10px;text-align:center}
+.stat-box b{display:block;font-size:17px;font-weight:800}
+.stat-box span{font-size:11px;color:#9A958A;font-weight:700}
+.src-note{font-size:11px;color:#A8A294;font-weight:600;line-height:1.6;margin-top:14px}
+.src-note b{color:#7C8291}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  z-index:80;background:rgba(30,41,59,.94);color:#fff;font-size:13px;font-weight:700;
+  padding:12px 16px;border-radius:14px;max-width:88vw;display:flex;align-items:center;gap:10px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(30,41,59,.28);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast button{color:#B9C6F0;font-weight:800;font-size:12.5px;white-space:nowrap;pointer-events:auto}
+
+@media(max-width:360px){
+  .hero-age b{font-size:21px}
+  .stat .sv{font-size:17px}
+  .seg.mode button{font-size:12px;padding:9px 1px;letter-spacing:-.4px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <div class="head-row">
+      <div class="brand">
+        <span class="brand-mark">📏</span>
+        <h1>성장 캘린더</h1>
+      </div>
+      <button class="icon-btn" id="btnMenu" aria-label="백업 및 설정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="5" r="1.2" fill="#1E293B" stroke="none"/>
+          <circle cx="12" cy="12" r="1.2" fill="#1E293B" stroke="none"/>
+          <circle cx="12" cy="19" r="1.2" fill="#1E293B" stroke="none"/>
+        </svg>
+      </button>
+    </div>
+    <div class="seg mode" id="viewSeg" role="tablist" aria-label="보기 전환">
+      <button data-view="records" class="on" role="tab" aria-selected="true">기록</button>
+      <button data-view="chart" role="tab" aria-selected="false">성장 곡선</button>
+      <button data-view="annual" role="tab" aria-selected="false">연간 추이</button>
+    </div>
+    <div class="kids-row" id="kidBar" role="tablist" aria-label="아이 선택"></div>
+  </header>
+
+  <main>
+    <!-- ===== 기록 ===== -->
+    <section id="viewRecords">
+      <div class="card hero" id="heroCard"></div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>측정 기록</h2>
+            <p class="sub" id="recSub">–</p>
+          </div>
+          <button class="mini-add" id="btnAddRec">+ 기록</button>
+        </div>
+        <div class="rec-list" id="recList"></div>
+        <p class="src-mini" id="recSrc">백분위는 질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」 기준이에요. 참고용이며 진단이 아니에요.</p>
+      </div>
+    </section>
+
+    <!-- ===== 성장 곡선 ===== -->
+    <section id="viewChart" class="hidden">
+      <div class="card">
+        <div class="chart-head">
+          <div class="chart-title">
+            <h2>성장 곡선</h2>
+            <span class="badge soft" id="chartBadge">키</span>
+          </div>
+          <div class="seg metric" id="metricSeg" role="tablist" aria-label="측정 항목">
+            <button data-metric="height" class="on" role="tab" aria-selected="true">키</button>
+            <button data-metric="weight" role="tab" aria-selected="false">몸무게</button>
+          </div>
+        </div>
+        <div class="range-row" id="rangeRow"></div>
+        <div id="chartBox"></div>
+        <div id="chartTip" class="tip hidden"></div>
+        <div class="legend">
+          <span><i style="background:#C9C3E4"></i>또래 백분위(3·10·25·50·75·90·97)</span>
+          <span id="lgMe"><i class="me" style="color:#5C7044;background:#5C7044"></i>우리 아이</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 연간 추이 ===== -->
+    <section id="viewAnnual" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>생일 기준 한 해 성장</h2>
+            <p class="sub" id="yrSub">–</p>
+          </div>
+        </div>
+        <div class="sum-strip" id="yrSum"></div>
+        <div class="yr-list" id="yrList"></div>
+        <div class="yr-foot" id="yrFoot"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cta-wrap"><button class="cta" id="ctaAdd">+ 측정 기록하기</button></div>
+</div>
+
+<style>
+.sample-note{display:flex;gap:6px;font-size:11.5px;font-weight:700;color:#7A6547;background:#FBF3E4;border:1px dashed #E6D3AE;border-radius:13px;padding:10px 12px;line-height:1.5;margin-bottom:12px}
+.src-mini{font-size:10.5px;color:#B0AA9C;font-weight:600;line-height:1.5;margin-top:13px;padding-top:11px;border-top:1px dashed #EFEBE1}
+/* ---------- 연간 추이 상태 칩 ---------- */
+.statchip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;margin-top:9px;letter-spacing:-.1px}
+.statchip.fast{background:#E5F1EF;color:#3E7C74}
+.statchip.same{background:#F1EFFA;color:#4A4370}
+.statchip.slow{background:#FBF0DC;color:#8A5A12}
+.statchip.veryslow{background:#FBEAE7;color:#B4574A}
+.statchip.none{background:#F3F1EA;color:#A8A294}
+</style>
+
+<!-- ===== 기록 시트 ===== -->
+<div class="sheet-wrap" id="recSheet" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="recTitle">측정 기록</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note" id="recWho">–</p>
+    <div class="field">
+      <label for="fRecDate">측정 날짜</label>
+      <input class="input" type="date" id="fRecDate">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fRecH">키</label>
+        <div class="unit-wrap">
+          <input class="input" id="fRecH" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="예: 108.4">
+          <span class="unit">cm</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fRecW">몸무게</label>
+        <div class="unit-wrap">
+          <input class="input" id="fRecW" type="number" inputmode="decimal" step="0.1" min="1" max="200" placeholder="예: 17.8">
+          <span class="unit">kg</span>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fRecNote">메모 <span style="font-weight:600;color:#B7B2A5">(선택)</span></label>
+      <textarea class="input" id="fRecNote" maxlength="120" placeholder="예: 유치원 건강검진 · 아침 공복"></textarea>
+    </div>
+    <div class="field hint" id="recPreview" style="margin-top:-4px"></div>
+    <div class="save-bar">
+      <button class="btn dark" id="btnSaveRec" type="button" style="width:100%">저장하기</button>
+      <button class="btn danger" id="btnDelRec" type="button" style="width:100%;margin-top:8px">이 기록 지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 아이 관리 시트 ===== -->
+<div class="sheet-wrap" id="kidSheet" role="dialog" aria-modal="true" aria-labelledby="kidTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="kidTitle">아이 관리</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sample-note hidden" id="sampleNote">
+      🌱 예시로 넣어 둔 아이예요. 이름·생년월일을 우리 아이로 바꾸거나, 아래에서 새로 추가해 주세요.
+    </div>
+    <p class="sheet-note" style="margin:0 0 12px">성별과 생년월일이 있어야 개월수와 성장도표 백분위를 계산할 수 있어요.</p>
+    <div class="kid-list" id="kidList"></div>
+    <div class="add-kid">
+      <button class="btn dark" id="btnAddKid" type="button" style="width:100%">+ 아이 추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 아이 입력 시트 ===== -->
+<div class="sheet-wrap" id="kidForm" role="dialog" aria-modal="true" aria-labelledby="kidFormTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="kidFormTitle">아이 추가</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="fKidName">이름</label>
+      <input class="input" id="fKidName" maxlength="12" placeholder="예: 서준" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>성별</label>
+      <div class="lang-toggle" id="fKidSex">
+        <button type="button" class="lang-btn on" data-sex="m">남아<span>성장도표 남자 기준</span></button>
+        <button type="button" class="lang-btn" data-sex="f">여아<span>성장도표 여자 기준</span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fKidBirth">생년월일</label>
+      <input class="input" type="date" id="fKidBirth">
+      <div class="hint">개월수는 측정일 기준 만 나이로 계산해요.</div>
+    </div>
+    <div class="field">
+      <label>테마 색</label>
+      <div class="picker" id="fKidColor"></div>
+    </div>
+    <div class="save-bar">
+      <button class="btn dark" id="btnSaveKid" type="button" style="width:100%">저장하기</button>
+      <button class="btn danger hidden" id="btnDelKid" type="button" style="width:100%;margin-top:8px">이 아이 지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 메뉴 시트 ===== -->
+<div class="sheet-wrap" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="menuTitle">백업 및 설정</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="stats" id="menuStats"></div>
+    <div class="menu-list">
+      <button class="menu-item" id="menuExport">
+        <span class="mi">⬇️</span>
+        <span class="mt"><b>JSON으로 내보내기</b><span>아이 정보와 모든 측정 기록을 파일 하나로 저장해요</span></span>
+      </button>
+      <button class="menu-item" id="menuImport">
+        <span class="mi">⬆️</span>
+        <span class="mt"><b>JSON 가져오기</b><span>가지고 있는 백업 파일을 합쳐요 (기존 기록 유지)</span></span>
+      </button>
+      <button class="menu-item" id="menuCopy">
+        <span class="mi">📋</span>
+        <span class="mt"><b>백업 JSON 복사</b><span>파일 저장이 안 될 때 붙여넣기로 보관해요</span></span>
+      </button>
+      <button class="menu-item" id="menuKids">
+        <span class="mi">👨‍👩‍👧‍👦</span>
+        <span class="mt"><b>아이 관리</b><span>아이를 추가하고 이름·성별·생년월일을 바꿔요</span></span>
+      </button>
+      <button class="menu-item" id="menuSample">
+        <span class="mi">🌱</span>
+        <span class="mt"><b>샘플 데이터 채우기</b><span>예시 아이 둘과 기록을 넣어 둘러보기</span></span>
+      </button>
+      <button class="menu-item danger" id="menuReset">
+        <span class="mi">🗑️</span>
+        <span class="mt"><b>모든 기록 지우기</b><span>되돌릴 수 없으니 먼저 백업해 주세요</span></span>
+      </button>
+    </div>
+    <p class="src-note" id="srcNote"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+
+<script>
+/* =========================================================
+   성장 캘린더 — 단일 파일 웹앱
+   · 저장: localStorage / 백업: JSON 내보내기·가져오기
+   · 백분위: 질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」
+     공식 데이터 테이블(연령별 신장·체중·BMI)의 L·M·S 값
+   ========================================================= */
+(function(){
+'use strict';
+
+const STORE_KEY = 'growthCalendar.v1';
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseISO = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const todayISO = iso(new Date());
+const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const KID_COLORS = ['#5C7044', '#48627F', '#B4574A', '#7A5AA0', '#A0742B', '#3E7C74'];
+const KID_TINT   = ['#EFF3E7', '#E9EFF7', '#FBEAE7', '#F0EAF7', '#FAF0E1', '#E5F1EF'];
+const DEFAULT_KID_NAME = '우리 아이';
+const MAX_MONTH = 227;          // 성장도표 마지막 행 (만 18세 11개월)
+
+/* ---------- 상태 ---------- */
+let db = { version: 1, children: [], records: [], settings: {} };
+let view = { tab: 'records', child: '', metric: 'height', range: 'auto', selRec: null, selPoint: null, editKid: null, formSex: 'm', formColor: KID_COLORS[0] };
+let chartW = 0;
+
+/* ---------- 2017 성장도표 L·M·S (질병관리청 공식 데이터 테이블) ----------
+   h: 연령별 신장 0~227개월 / w: 연령별 체중 0~227개월 / b: 연령별 BMI 24~227개월
+   각 행은 [L, M, S], 인덱스 = 개월수( BMI는 개월수-24 ) */
+const LMS={h:{m:[[1,49.8842,0.038],[1,54.7244,0.0356],[1,58.4249,0.0342],[1,61.4292,0.0333],[1,63.886,0.0326],[1,65.9026,0.032],[1,67.6236,0.0317],[1,69.1645,0.0314],[1,70.5994,0.0312],[1,71.9687,0.0312],[1,73.2812,0.0312],[1,74.5388,0.0313],[1,75.7488,0.0314],[1,76.9186,0.0315],[1,78.0497,0.0317],[1,79.1458,0.032],[1,80.2113,0.0322],[1,81.2487,0.0325],[1,82.2587,0.0328],[1,83.2418,0.0331],[1,84.1996,0.0334],[1,85.1348,0.0338],[1,86.0477,0.0341],[1,86.941,0.0345],[1,87.1161,0.0351],[1,87.972,0.0354],[1,88.8065,0.0358],[1,89.6197,0.0361],[1,90.412,0.0364],[1,91.1828,0.0367],[1,91.9327,0.037],[1,92.6631,0.0373],[1,93.3753,0.0376],[1,94.0711,0.0379],[1,94.7532,0.0381],[1,95.4236,0.0384],[-1.0915,96.4961,0.0403],[-1.0011,97.0464,0.0403],[-0.9126,97.5965,0.0402],[-0.8262,98.1463,0.0402],[-0.7418,98.6959,0.0402],[-0.6592,99.2452,0.0402],[-0.5827,99.793,0.0401],[-0.5077,100.3406,0.0401],[-0.4343,100.8881,0.0401],[-0.3625,101.4353,0.0401],[-0.2921,101.9824,0.0401],[-0.2232,102.5294,0.04],[-0.1597,103.0749,0.04],[-0.0975,103.6204,0.04],[-0.0364,104.1657,0.04],[0.0234,104.7109,0.0399],[0.0822,105.256,0.0399],[0.1398,105.8009,0.0399],[0.1897,106.344,0.0399],[0.2387,106.8869,0.0399],[0.2868,107.4298,0.0398],[0.3341,107.9726,0.0398],[0.3805,108.5153,0.0398],[0.4261,109.0579,0.0398],[0.4242,109.5896,0.0398],[0.4223,110.1212,0.0399],[0.4205,110.6529,0.0399],[0.4187,111.1846,0.0399],[0.4169,111.7162,0.04],[0.4151,112.2479,0.04],[0.3787,112.7735,0.04],[0.3429,113.299,0.0401],[0.3074,113.8245,0.0401],[0.2724,114.3501,0.0402],[0.2378,114.8756,0.0402],[0.2036,115.401,0.0403],[0.1783,115.9183,0.0403],[0.1533,116.4356,0.0404],[0.1287,116.9528,0.0404],[0.1044,117.4701,0.0405],[0.0805,117.9874,0.0405],[0.0569,118.5047,0.0406],[0.0563,119.0136,0.0406],[0.0557,119.5225,0.0406],[0.0552,120.0314,0.0406],[0.0546,120.5404,0.0406],[0.0541,121.0493,0.0406],[0.0536,121.5582,0.0406],[0.0492,122.0537,0.0406],[0.0448,122.5492,0.0406],[0.0405,123.0447,0.0406],[0.0363,123.5402,0.0406],[0.0321,124.0357,0.0406],[0.028,124.5313,0.0406],[0.0397,125.0114,0.0406],[0.0514,125.4914,0.0405],[0.0628,125.9715,0.0405],[0.0741,126.4515,0.0405],[0.0853,126.9316,0.0405],[0.0964,127.4116,0.0405],[0.1205,127.8793,0.0405],[0.1443,128.3469,0.0404],[0.1679,128.8145,0.0404],[0.1912,129.2821,0.0404],[0.2142,129.7497,0.0404],[0.237,130.2172,0.0404],[0.2339,130.6754,0.0404],[0.2308,131.1336,0.0404],[0.2278,131.5919,0.0404],[0.2248,132.0501,0.0404],[0.2218,132.5084,0.0404],[0.2188,132.9666,0.0404],[0.1885,133.4136,0.0405],[0.1585,133.8606,0.0406],[0.1288,134.3076,0.0406],[0.0994,134.7545,0.0407],[0.0704,135.2014,0.0408],[0.0416,135.6482,0.0409],[0.021,136.1026,0.041],[0.0008,136.5569,0.0411],[-0.0191,137.0113,0.0412],[-0.0386,137.4656,0.0414],[-0.0579,137.9199,0.0415],[-0.0768,138.3742,0.0416],[-0.0752,138.8473,0.0417],[-0.0736,139.3205,0.0419],[-0.072,139.7936,0.042],[-0.0705,140.2667,0.0422],[-0.0689,140.7398,0.0423],[-0.0674,141.213,0.0424],[-0.0489,141.7059,0.0426],[-0.0308,142.1987,0.0428],[-0.0131,142.6916,0.043],[0.0041,143.1844,0.0432],[0.0209,143.6773,0.0434],[0.0373,144.1701,0.0436],[0.0886,144.701,0.0438],[0.1383,145.2319,0.0441],[0.1864,145.7627,0.0443],[0.2331,146.2935,0.0445],[0.2784,146.8242,0.0448],[0.3223,147.3549,0.045],[0.4064,147.9321,0.0453],[0.4882,148.5094,0.0455],[0.5676,149.0866,0.0457],[0.6448,149.6638,0.0459],[0.7199,150.2409,0.0462],[0.7929,150.818,0.0464],[0.8928,151.4223,0.0465],[0.991,152.0268,0.0466],[1.0877,152.6312,0.0467],[1.1829,153.2358,0.0468],[1.2764,153.8404,0.0469],[1.3684,154.445,0.047],[1.458,155.0459,0.0469],[1.5475,155.6468,0.0469],[1.637,156.2477,0.0468],[1.7263,156.8487,0.0467],[1.8155,157.4497,0.0466],[1.9045,158.0507,0.0465],[2.0111,158.6245,0.0463],[2.1194,159.1984,0.046],[2.2294,159.7724,0.0457],[2.341,160.3465,0.0454],[2.4544,160.9207,0.0452],[2.5694,161.4949,0.0449],[2.6754,162.0038,0.0445],[2.7844,162.5128,0.044],[2.8966,163.0218,0.0436],[3.0121,163.5308,0.0431],[3.1309,164.0398,0.0427],[3.2531,164.5488,0.0423],[3.3119,164.965,0.0417],[3.3725,165.3813,0.0412],[3.4351,165.7975,0.0407],[3.4998,166.2138,0.0402],[3.5666,166.6301,0.0397],[3.6357,167.0464,0.0392],[3.6315,167.3647,0.0388],[3.6262,167.6831,0.0384],[3.6198,168.0013,0.0379],[3.6121,168.3195,0.0375],[3.6031,168.6377,0.037],[3.5927,168.9558,0.0366],[3.5208,169.1812,0.0363],[3.4457,169.4066,0.036],[3.3672,169.6319,0.0357],[3.2853,169.8571,0.0353],[3.1997,170.0824,0.035],[3.1104,170.3076,0.0347],[2.9809,170.4684,0.0345],[2.8483,170.6294,0.0342],[2.7127,170.7906,0.034],[2.574,170.952,0.0338],[2.4321,171.1137,0.0335],[2.2872,171.2756,0.0333],[2.154,171.3949,0.0332],[2.0196,171.5145,0.033],[1.8841,171.6344,0.0328],[1.7474,171.7546,0.0327],[1.6096,171.8752,0.0325],[1.4707,171.996,0.0324],[1.3966,172.0897,0.0323],[1.3226,172.1836,0.0323],[1.2488,172.2775,0.0322],[1.1751,172.3716,0.0322],[1.1016,172.4658,0.0321],[1.0282,172.56,0.0321],[0.9751,172.6404,0.0321],[0.9218,172.7207,0.0321],[0.8685,172.8009,0.0321],[0.815,172.8812,0.0321],[0.7614,172.9614,0.0321],[0.7077,173.0416,0.0321],[0.6595,173.1222,0.0321],[0.611,173.2027,0.0321],[0.5623,173.2832,0.0321],[0.5134,173.3636,0.032],[0.4642,173.444,0.032],[0.4148,173.5244,0.032],[0.3638,173.6037,0.032],[0.3126,173.683,0.032],[0.2611,173.7622,0.032],[0.2094,173.8413,0.032],[0.1573,173.9204,0.032],[0.105,173.9995,0.032],[0.0449,174.0764,0.032],[-0.0155,174.1532,0.032],[-0.0764,174.23,0.032],[-0.1377,174.3067,0.0319],[-0.1994,174.3833,0.0319],[-0.2615,174.4598,0.0319]],f:[[1,49.1477,0.0379],[1,53.6872,0.0364],[1,57.0673,0.0357],[1,59.8029,0.0352],[1,62.0899,0.0349],[1,64.0301,0.0346],[1,65.7311,0.0345],[1,67.2873,0.0344],[1,68.7498,0.0344],[1,70.1435,0.0344],[1,71.4818,0.0345],[1,72.771,0.0346],[1,74.015,0.0348],[1,75.2176,0.035],[1,76.3817,0.0351],[1,77.5099,0.0353],[1,78.6055,0.0356],[1,79.671,0.0358],[1,80.7079,0.036],[1,81.7182,0.0362],[1,82.7036,0.0364],[1,83.6654,0.0367],[1,84.604,0.0369],[1,85.5202,0.0371],[1,85.7153,0.0376],[1,86.5904,0.0379],[1,87.4462,0.0381],[1,88.283,0.0383],[1,89.1004,0.0385],[1,89.8991,0.0387],[1,90.6797,0.0389],[1,91.443,0.0391],[1,92.1906,0.0393],[1,92.9239,0.0395],[1,93.6444,0.0397],[1,94.3533,0.0399],[0.5472,95.4078,0.0413],[0.4997,95.9472,0.0412],[0.4525,96.4867,0.0411],[0.4056,97.0262,0.041],[0.359,97.5658,0.0409],[0.3126,98.1054,0.0408],[0.2825,98.6465,0.0407],[0.2526,99.1877,0.0406],[0.2229,99.7288,0.0405],[0.1934,100.27,0.0404],[0.164,100.8113,0.0403],[0.1348,101.3525,0.0402],[0.1129,101.8943,0.0401],[0.0912,102.4361,0.04],[0.0695,102.9779,0.0399],[0.048,103.5197,0.0398],[0.0267,104.0616,0.0397],[0.0054,104.6034,0.0396],[-0.0216,105.1425,0.0395],[-0.0484,105.6816,0.0395],[-0.0751,106.2208,0.0394],[-0.1016,106.76,0.0393],[-0.128,107.2992,0.0392],[-0.1543,107.8384,0.0391],[-0.1404,108.3714,0.039],[-0.1266,108.9045,0.039],[-0.113,109.4375,0.0389],[-0.0994,109.9706,0.0389],[-0.086,110.5036,0.0388],[-0.0726,111.0366,0.0388],[-0.0272,111.5656,0.0388],[0.0175,112.0946,0.0388],[0.0614,112.6235,0.0388],[0.1047,113.1523,0.0388],[0.1472,113.6811,0.0388],[0.1891,114.2098,0.0388],[0.2115,114.7289,0.0388],[0.2335,115.2479,0.0388],[0.255,115.767,0.0389],[0.2762,116.286,0.0389],[0.297,116.805,0.039],[0.3174,117.324,0.039],[0.2769,117.8257,0.0391],[0.2373,118.3274,0.0391],[0.1986,118.8292,0.0392],[0.1606,119.331,0.0393],[0.1235,119.8329,0.0394],[0.0872,120.3348,0.0394],[0.0163,120.8229,0.0396],[-0.0528,121.311,0.0397],[-0.1201,121.7993,0.0398],[-0.1857,122.2876,0.0399],[-0.2496,122.7761,0.04],[-0.3119,123.2646,0.0401],[-0.3571,123.7505,0.0402],[-0.4012,124.2364,0.0404],[-0.4442,124.7224,0.0405],[-0.4862,125.2084,0.0406],[-0.5271,125.6944,0.0407],[-0.567,126.1805,0.0408],[-0.5993,126.6703,0.041],[-0.6308,127.1601,0.0411],[-0.6616,127.65,0.0412],[-0.6918,128.1399,0.0413],[-0.7213,128.6297,0.0414],[-0.7502,129.1197,0.0415],[-0.779,129.6197,0.0416],[-0.807,130.1199,0.0417],[-0.8342,130.62,0.0418],[-0.8608,131.1202,0.042],[-0.8868,131.6204,0.0421],[-0.9121,132.1207,0.0422],[-0.8812,132.6442,0.0423],[-0.851,133.1677,0.0425],[-0.8214,133.6912,0.0426],[-0.7924,134.2147,0.0428],[-0.764,134.7382,0.0429],[-0.7362,135.2617,0.043],[-0.6545,135.8116,0.0432],[-0.574,136.3617,0.0433],[-0.4946,136.9119,0.0434],[-0.4162,137.4622,0.0435],[-0.3389,138.0126,0.0436],[-0.2627,138.5631,0.0438],[-0.1573,139.1218,0.0438],[-0.0528,139.6805,0.0439],[0.0509,140.2395,0.0439],[0.1538,140.7986,0.044],[0.2558,141.3578,0.044],[0.3569,141.9172,0.0441],[0.4653,142.4689,0.044],[0.5738,143.0207,0.044],[0.6821,143.5726,0.0439],[0.7904,144.1246,0.0438],[0.8986,144.6765,0.0438],[1.0066,145.2285,0.0437],[1.1242,145.7568,0.0435],[1.2433,146.2852,0.0433],[1.3638,146.8136,0.0431],[1.4857,147.3421,0.0429],[1.609,147.8706,0.0427],[1.7336,148.399,0.0425],[1.8239,148.8746,0.0421],[1.9161,149.3501,0.0418],[2.0103,149.8256,0.0415],[2.1065,150.3011,0.0412],[2.2047,150.7766,0.0409],[2.3049,151.2521,0.0406],[2.3447,151.6571,0.0402],[2.3855,152.0621,0.0399],[2.4272,152.4672,0.0395],[2.4699,152.8722,0.0392],[2.5136,153.2772,0.0388],[2.5584,153.6821,0.0385],[2.5648,154.0138,0.0382],[2.5712,154.3455,0.0378],[2.5775,154.6772,0.0375],[2.5837,155.0089,0.0372],[2.5899,155.3405,0.0368],[2.5959,155.6722,0.0365],[2.5607,155.9198,0.0362],[2.5239,156.1672,0.036],[2.4856,156.4146,0.0357],[2.4458,156.6619,0.0355],[2.4042,156.9091,0.0352],[2.3609,157.1562,0.035],[2.3149,157.3292,0.0348],[2.2677,157.5021,0.0346],[2.2195,157.675,0.0345],[2.1701,157.8478,0.0343],[2.1196,158.0205,0.0342],[2.0679,158.1932,0.034],[2.0549,158.3159,0.0339],[2.0417,158.4387,0.0338],[2.0284,158.5614,0.0337],[2.015,158.6842,0.0336],[2.0014,158.8069,0.0335],[1.9877,158.9297,0.0335],[1.967,159.0139,0.0334],[1.9462,159.0981,0.0333],[1.9254,159.1823,0.0332],[1.9045,159.2666,0.0332],[1.8835,159.3508,0.0331],[1.8625,159.4351,0.033],[1.79,159.4917,0.033],[1.7178,159.5483,0.033],[1.6457,159.6051,0.0329],[1.5739,159.6619,0.0329],[1.5022,159.7189,0.0328],[1.4308,159.776,0.0328],[1.3515,159.8149,0.0328],[1.2721,159.8539,0.0327],[1.1928,159.893,0.0327],[1.1134,159.9321,0.0326],[1.034,159.9714,0.0326],[0.9547,160.0107,0.0325],[0.8678,160.0286,0.0325],[0.7803,160.0465,0.0324],[0.6921,160.0644,0.0323],[0.6032,160.0823,0.0322],[0.5137,160.1002,0.0322],[0.4236,160.1182,0.0321],[0.332,160.1342,0.032],[0.2396,160.1502,0.032],[0.1464,160.1661,0.0319],[0.0522,160.1821,0.0318],[-0.0428,160.198,0.0317],[-0.1387,160.214,0.0317],[-0.164,160.2483,0.0316],[-0.1896,160.2827,0.0316],[-0.2154,160.317,0.0315],[-0.2414,160.3514,0.0315],[-0.2675,160.3857,0.0314],[-0.294,160.42,0.0314],[-0.311,160.4524,0.0313],[-0.3282,160.4847,0.0313],[-0.3456,160.5171,0.0313],[-0.3631,160.5494,0.0312],[-0.3808,160.5817,0.0312],[-0.3985,160.614,0.0311],[-0.4107,160.6484,0.0311],[-0.4229,160.6827,0.031],[-0.4352,160.7171,0.031],[-0.4476,160.7514,0.031],[-0.4601,160.7857,0.0309],[-0.4727,160.82,0.0309],[-0.4804,160.8591,0.0309],[-0.4881,160.8981,0.0308],[-0.4959,160.9372,0.0308],[-0.5037,160.9762,0.0307],[-0.5116,161.0153,0.0307],[-0.5195,161.0543,0.0307]]},
+w:{m:[[0.3487,3.3464,0.146],[0.2297,4.4709,0.134],[0.197,5.5675,0.1239],[0.1738,6.3762,0.1173],[0.1553,7.0023,0.1132],[0.1395,7.5105,0.1108],[0.1257,7.934,0.1096],[0.1134,8.297,0.109],[0.1021,8.6151,0.1088],[0.0917,8.9014,0.1088],[0.082,9.1649,0.1089],[0.073,9.4122,0.1091],[0.0644,9.6479,0.1093],[0.0563,9.8749,0.1095],[0.0487,10.0953,0.1098],[0.0413,10.3108,0.1101],[0.0343,10.5228,0.1104],[0.0275,10.7319,0.1108],[0.0211,10.9385,0.1112],[0.0148,11.143,0.1116],[0.0087,11.3462,0.1121],[0.0029,11.5486,0.1126],[-0.0028,11.7504,0.1131],[-0.0083,11.9514,0.1137],[-0.0137,12.1515,0.1143],[-0.0189,12.3502,0.1149],[-0.024,12.5466,0.1154],[-0.0289,12.7401,0.116],[-0.0337,12.9303,0.1166],[-0.0385,13.1169,0.1172],[-0.0431,13.3,0.1178],[-0.0476,13.4798,0.1184],[-0.052,13.6567,0.119],[-0.0564,13.8309,0.1195],[-0.0606,14.0031,0.1201],[-0.0648,14.1736,0.1206],[0.0567,14.7381,0.0969],[-0.0147,14.911,0.0981],[-0.0804,15.0839,0.0993],[-0.1409,15.2569,0.1005],[-0.1966,15.4299,0.1016],[-0.248,15.603,0.1027],[-0.299,15.7775,0.1038],[-0.3461,15.9521,0.1049],[-0.3895,16.1268,0.106],[-0.4297,16.3015,0.107],[-0.4669,16.4763,0.108],[-0.5013,16.6512,0.1089],[-0.5361,16.8276,0.1099],[-0.5684,17.0041,0.1108],[-0.5983,17.1807,0.1118],[-0.6261,17.3573,0.1127],[-0.6518,17.534,0.1136],[-0.6758,17.7108,0.1144],[-0.6998,17.8888,0.1153],[-0.7222,18.067,0.1161],[-0.743,18.2452,0.117],[-0.7623,18.4235,0.1178],[-0.7803,18.6018,0.1186],[-0.7971,18.7802,0.1194],[-0.8162,18.9625,0.1202],[-0.8339,19.1449,0.1211],[-0.8503,19.3274,0.1219],[-0.8655,19.51,0.1227],[-0.8797,19.6926,0.1235],[-0.893,19.8753,0.1242],[-0.9106,20.0814,0.1254],[-0.9264,20.2877,0.1265],[-0.9407,20.4941,0.1275],[-0.9536,20.7007,0.1286],[-0.9653,20.9073,0.1296],[-0.9757,21.1141,0.1306],[-0.9753,21.3417,0.1318],[-0.9743,21.5693,0.133],[-0.973,21.797,0.1342],[-0.9714,22.0247,0.1353],[-0.9694,22.2524,0.1364],[-0.9672,22.4802,0.1375],[-0.9576,22.7267,0.1388],[-0.9481,22.9732,0.14],[-0.9388,23.2196,0.1412],[-0.9298,23.4661,0.1424],[-0.921,23.7126,0.1435],[-0.9124,23.9591,0.1447],[-0.8993,24.2214,0.146],[-0.8867,24.4837,0.1474],[-0.8745,24.7461,0.1486],[-0.8628,25.0084,0.1499],[-0.8514,25.2707,0.1511],[-0.8404,25.5329,0.1524],[-0.8208,25.8155,0.1537],[-0.802,26.0979,0.155],[-0.7841,26.3804,0.1563],[-0.7669,26.6629,0.1576],[-0.7503,26.9453,0.1588],[-0.7344,27.2277,0.16],[-0.7076,27.5321,0.1613],[-0.682,27.8365,0.1625],[-0.6574,28.1409,0.1638],[-0.6339,28.4453,0.165],[-0.6113,28.7497,0.1661],[-0.5896,29.054,0.1673],[-0.5621,29.3761,0.1685],[-0.5357,29.6982,0.1698],[-0.5103,30.0203,0.171],[-0.486,30.3424,0.1721],[-0.4627,30.6645,0.1733],[-0.4402,30.9867,0.1744],[-0.416,31.3251,0.1756],[-0.3928,31.6635,0.1768],[-0.3705,32.0019,0.1779],[-0.3491,32.3404,0.179],[-0.3284,32.6788,0.1801],[-0.3085,33.0173,0.1812],[-0.2869,33.3742,0.1823],[-0.2661,33.7312,0.1833],[-0.2461,34.0882,0.1844],[-0.2267,34.4452,0.1854],[-0.2081,34.8022,0.1864],[-0.1902,35.1592,0.1873],[-0.17,35.5349,0.1882],[-0.1505,35.9105,0.189],[-0.1317,36.2862,0.1899],[-0.1134,36.6619,0.1907],[-0.0958,37.0376,0.1914],[-0.0788,37.4134,0.1922],[-0.0612,37.8103,0.1929],[-0.0441,38.2074,0.1936],[-0.0275,38.6045,0.1942],[-0.0113,39.0017,0.1949],[0.0043,39.3989,0.1955],[0.0195,39.7961,0.1961],[0.0333,40.2146,0.1966],[0.0467,40.6331,0.1971],[0.0599,41.0518,0.1976],[0.0726,41.4706,0.1981],[0.0851,41.8894,0.1986],[0.0973,42.3083,0.1991],[0.1071,42.7515,0.1992],[0.1168,43.1947,0.1994],[0.1263,43.638,0.1996],[0.1356,44.0813,0.1997],[0.1448,44.5248,0.1999],[0.1538,44.9684,0.2],[0.1618,45.4253,0.1998],[0.1698,45.8824,0.1995],[0.1777,46.3396,0.1993],[0.1855,46.7968,0.1991],[0.1932,47.2542,0.1988],[0.2009,47.7116,0.1986],[0.2081,48.1693,0.198],[0.2154,48.6271,0.1974],[0.2226,49.085,0.1969],[0.2299,49.5431,0.1963],[0.2372,50.0012,0.1957],[0.2445,50.4595,0.1952],[0.2503,50.9021,0.1942],[0.2562,51.3448,0.1932],[0.2622,51.7875,0.1923],[0.2683,52.2304,0.1914],[0.2745,52.6733,0.1904],[0.2808,53.1164,0.1895],[0.2841,53.5329,0.1882],[0.2876,53.9495,0.1869],[0.2911,54.366,0.1856],[0.2948,54.7826,0.1843],[0.2986,55.1993,0.183],[0.3026,55.6159,0.1818],[0.3023,55.9927,0.1802],[0.302,56.3694,0.1787],[0.3019,56.7462,0.1772],[0.3019,57.1229,0.1757],[0.3019,57.4995,0.1742],[0.3021,57.8762,0.1727],[0.2993,58.2029,0.1711],[0.2965,58.5296,0.1696],[0.2938,58.8563,0.168],[0.2911,59.1829,0.1665],[0.2885,59.5096,0.165],[0.2859,59.8362,0.1635],[0.2818,60.1106,0.162],[0.2777,60.385,0.1606],[0.2736,60.6594,0.1591],[0.2695,60.9338,0.1577],[0.2654,61.2081,0.1563],[0.2613,61.4825,0.1549],[0.2514,61.7129,0.1537],[0.2412,61.9434,0.1525],[0.231,62.1739,0.1513],[0.2207,62.4045,0.1501],[0.2102,62.6351,0.1489],[0.1996,62.8658,0.1477],[0.1829,63.055,0.1468],[0.166,63.2442,0.1459],[0.1489,63.4335,0.145],[0.1316,63.6229,0.1441],[0.1141,63.8123,0.1432],[0.0964,64.0018,0.1424],[0.0862,64.1526,0.1418],[0.0759,64.3033,0.1413],[0.0655,64.4539,0.1407],[0.055,64.6045,0.1402],[0.0444,64.7551,0.1397],[0.0337,64.9057,0.1391],[0.0282,65.0469,0.1387],[0.0226,65.188,0.1382],[0.0169,65.3291,0.1377],[0.0113,65.4702,0.1373],[0.0055,65.6113,0.1368],[-0.0003,65.7523,0.1364],[-0.0068,65.8907,0.1359],[-0.0134,66.0291,0.1355],[-0.02,66.1674,0.1351],[-0.0267,66.3057,0.1346],[-0.0335,66.4439,0.1342],[-0.0403,66.5821,0.1338],[-0.0469,66.7186,0.1334],[-0.0535,66.8551,0.133],[-0.0602,66.9915,0.1326],[-0.0669,67.1278,0.1322],[-0.0738,67.2641,0.1318],[-0.0807,67.4004,0.1314],[-0.0859,67.5362,0.1311],[-0.0911,67.6719,0.1307],[-0.0965,67.8077,0.1303],[-0.1018,67.9434,0.1299],[-0.1072,68.079,0.1296],[-0.1127,68.2146,0.1292]],f:[[0.3809,3.2322,0.1417],[0.1714,4.1873,0.1372],[0.0962,5.1282,0.13],[0.0402,5.8458,0.1262],[-0.005,6.4237,0.124],[-0.043,6.8985,0.1227],[-0.0756,7.297,0.122],[-0.1039,7.6422,0.1218],[-0.1288,7.9487,0.1218],[-0.1507,8.2254,0.122],[-0.17,8.48,0.1222],[-0.1872,8.7192,0.1225],[-0.2024,8.9481,0.1227],[-0.2158,9.1699,0.1228],[-0.2278,9.387,0.1229],[-0.2384,9.6008,0.123],[-0.2478,9.8124,0.123],[-0.2562,10.0226,0.1231],[-0.2637,10.2315,0.1231],[-0.2703,10.4393,0.1232],[-0.2762,10.6464,0.1232],[-0.2815,10.8534,0.1234],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.1237],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.1241],[-0.3005,11.8947,0.1244],[-0.3032,12.1015,0.1247],[-0.3057,12.3059,0.1251],[-0.308,12.5073,0.1255],[-0.3101,12.7055,0.1259],[-0.312,12.9006,0.1263],[-0.3138,13.093,0.1268],[-0.3155,13.2837,0.1274],[-0.3171,13.4731,0.1279],[-0.3186,13.6618,0.1286],[0.5656,14.1998,0.0991],[0.4441,14.3701,0.1004],[0.3317,14.5405,0.1017],[0.2276,14.7108,0.103],[0.1312,14.8813,0.1042],[0.0419,15.0518,0.1053],[-0.0428,15.2236,0.1064],[-0.1212,15.3956,0.1075],[-0.1938,15.5676,0.1085],[-0.2611,15.7399,0.1095],[-0.3236,15.9123,0.1105],[-0.3816,16.0848,0.1114],[-0.4372,16.2585,0.1124],[-0.4888,16.4324,0.1133],[-0.5367,16.6064,0.1142],[-0.5812,16.7806,0.115],[-0.6227,16.9549,0.1159],[-0.6613,17.1294,0.1167],[-0.6987,17.3046,0.1175],[-0.7335,17.48,0.1183],[-0.766,17.6555,0.119],[-0.7962,17.8311,0.1198],[-0.8245,18.0069,0.1205],[-0.8509,18.1827,0.1212],[-0.876,18.3616,0.122],[-0.8993,18.5405,0.1228],[-0.921,18.7196,0.1236],[-0.9412,18.8988,0.1243],[-0.96,19.078,0.125],[-0.9776,19.2574,0.1257],[-0.984,19.4555,0.127],[-0.9894,19.6537,0.1281],[-0.9941,19.8519,0.1293],[-0.9981,20.0502,0.1304],[-1.0014,20.2485,0.1315],[-1.0041,20.4468,0.1326],[-0.9954,20.6619,0.134],[-0.9868,20.8769,0.1353],[-0.9784,21.092,0.1367],[-0.97,21.3071,0.138],[-0.9618,21.5221,0.1392],[-0.9537,21.7372,0.1405],[-0.9411,21.9702,0.1418],[-0.9288,22.2032,0.1432],[-0.9169,22.4363,0.1445],[-0.9054,22.6693,0.1458],[-0.8942,22.9023,0.1471],[-0.8833,23.1353,0.1484],[-0.8685,23.387,0.1497],[-0.8541,23.6386,0.1511],[-0.8403,23.8903,0.1524],[-0.8271,24.1419,0.1536],[-0.8142,24.3935,0.1549],[-0.8019,24.6451,0.1561],[-0.7852,24.9161,0.1574],[-0.7693,25.1871,0.1586],[-0.7539,25.4581,0.1598],[-0.7392,25.7291,0.1609],[-0.725,26.0001,0.1621],[-0.7114,26.271,0.1632],[-0.6971,26.5602,0.1643],[-0.6834,26.8493,0.1654],[-0.6702,27.1385,0.1665],[-0.6574,27.4276,0.1675],[-0.6451,27.7167,0.1685],[-0.6333,28.0058,0.1695],[-0.6214,28.3163,0.1705],[-0.6098,28.6269,0.1714],[-0.5987,28.9374,0.1723],[-0.5879,29.248,0.1732],[-0.5775,29.5585,0.1741],[-0.5675,29.869,0.1749],[-0.5521,30.2033,0.1758],[-0.5373,30.5375,0.1766],[-0.5229,30.8718,0.1774],[-0.509,31.2061,0.1782],[-0.4956,31.5404,0.179],[-0.4825,31.8748,0.1798],[-0.4623,32.2323,0.1806],[-0.4427,32.59,0.1815],[-0.4237,32.9478,0.1823],[-0.4052,33.3056,0.1831],[-0.3874,33.6636,0.1838],[-0.37,34.0216,0.1846],[-0.3496,34.4014,0.1852],[-0.3297,34.7815,0.1858],[-0.3103,35.1617,0.1864],[-0.2914,35.5421,0.1869],[-0.2729,35.9226,0.1875],[-0.2548,36.3033,0.188],[-0.2377,36.7011,0.1882],[-0.2209,37.0992,0.1883],[-0.2043,37.4974,0.1884],[-0.188,37.8958,0.1885],[-0.1719,38.2944,0.1886],[-0.156,38.6931,0.1887],[-0.1419,39.0908,0.1884],[-0.1278,39.4887,0.1881],[-0.1138,39.8868,0.1878],[-0.0998,40.2851,0.1875],[-0.0859,40.6835,0.1872],[-0.072,41.0821,0.1869],[-0.0641,41.4657,0.1862],[-0.0562,41.8495,0.1855],[-0.0481,42.2333,0.1848],[-0.04,42.6173,0.1842],[-0.0318,43.0013,0.1835],[-0.0235,43.3855,0.1829],[-0.0241,43.74,0.1818],[-0.0246,44.0946,0.1808],[-0.0251,44.4491,0.1798],[-0.0255,44.8037,0.1788],[-0.0258,45.1584,0.1778],[-0.026,45.513,0.1769],[-0.0326,45.8261,0.1756],[-0.0391,46.1391,0.1743],[-0.0457,46.4522,0.173],[-0.0523,46.7652,0.1717],[-0.0589,47.0782,0.1705],[-0.0655,47.3912,0.1693],[-0.0745,47.6564,0.1679],[-0.0837,47.9216,0.1666],[-0.0929,48.1868,0.1653],[-0.1021,48.4519,0.164],[-0.1115,48.7171,0.1627],[-0.1208,48.9822,0.1614],[-0.129,49.2069,0.1603],[-0.1372,49.4315,0.1591],[-0.1455,49.6562,0.158],[-0.1538,49.8809,0.1568],[-0.1621,50.1055,0.1557],[-0.1705,50.3302,0.1546],[-0.1734,50.5233,0.1536],[-0.1763,50.7164,0.1525],[-0.1791,50.9095,0.1515],[-0.1819,51.1026,0.1505],[-0.1846,51.2957,0.1495],[-0.1873,51.4888,0.1485],[-0.1869,51.6479,0.1476],[-0.1865,51.807,0.1467],[-0.186,51.966,0.1458],[-0.1854,52.125,0.1449],[-0.1847,52.284,0.144],[-0.1839,52.443,0.1431],[-0.1846,52.5631,0.1424],[-0.1852,52.6832,0.1417],[-0.1857,52.8033,0.1409],[-0.1862,52.9233,0.1402],[-0.1867,53.0434,0.1395],[-0.1871,53.1634,0.1388],[-0.1901,53.2482,0.1382],[-0.193,53.3331,0.1377],[-0.196,53.4179,0.1371],[-0.199,53.5027,0.1366],[-0.2019,53.5875,0.1361],[-0.2049,53.6723,0.1355],[-0.21,53.7253,0.1351],[-0.2151,53.7783,0.1346],[-0.2202,53.8313,0.1342],[-0.2253,53.8843,0.1338],[-0.2305,53.9373,0.1334],[-0.2357,53.9903,0.1329],[-0.2499,54.0055,0.1326],[-0.2643,54.0208,0.1323],[-0.2788,54.036,0.1319],[-0.2934,54.0512,0.1316],[-0.3081,54.0663,0.1312],[-0.323,54.0815,0.1309],[-0.3423,54.0797,0.1306],[-0.3619,54.0778,0.1303],[-0.3816,54.0759,0.13],[-0.4016,54.0739,0.1298],[-0.4217,54.0719,0.1295],[-0.4421,54.0698,0.1292],[-0.4627,54.0634,0.1289],[-0.4836,54.057,0.1286],[-0.5046,54.0505,0.1284],[-0.5259,54.0439,0.1281],[-0.5474,54.0373,0.1278],[-0.5691,54.0306,0.1275],[-0.5908,54.0217,0.1273],[-0.6128,54.0126,0.127],[-0.6351,54.0036,0.1267],[-0.6575,53.9944,0.1264],[-0.6801,53.9852,0.1261],[-0.703,53.976,0.1258],[-0.7262,53.9649,0.1256],[-0.7497,53.9539,0.1253],[-0.7734,53.9427,0.125],[-0.7973,53.9315,0.1247],[-0.8215,53.9203,0.1244],[-0.8458,53.909,0.1241]]},
+b:{m:[[-0.6187,16.0189,0.0779],[-0.584,15.98,0.0779],[-0.5497,15.9414,0.078],[-0.5166,15.9036,0.0781],[-0.485,15.8667,0.0782],[-0.4552,15.8306,0.0783],[-0.4274,15.7953,0.0784],[-0.4016,15.7606,0.0785],[-0.3782,15.7267,0.0787],[-0.3572,15.6934,0.0788],[-0.3388,15.661,0.079],[-0.3231,15.6294,0.0791],[1.8637,15.9455,0.0665],[1.7284,15.9431,0.0672],[1.5969,15.9406,0.0679],[1.4694,15.9381,0.0686],[1.3456,15.9355,0.0692],[1.2257,15.9328,0.0699],[1.1096,15.9302,0.0706],[0.9972,15.9275,0.0712],[0.8886,15.9248,0.0719],[0.7835,15.9222,0.0725],[0.6821,15.9195,0.0731],[0.5841,15.9169,0.0737],[0.4885,15.9165,0.0744],[0.3966,15.9162,0.075],[0.3084,15.916,0.0757],[0.2237,15.9158,0.0763],[0.1425,15.9156,0.0769],[0.0647,15.9156,0.0775],[-0.01,15.9156,0.0781],[-0.0815,15.9156,0.0788],[-0.15,15.9158,0.0793],[-0.2156,15.916,0.0799],[-0.2784,15.9163,0.0805],[-0.3385,15.9167,0.0811],[-0.3931,15.9217,0.0818],[-0.4449,15.9268,0.0824],[-0.4942,15.932,0.0831],[-0.5409,15.9373,0.0838],[-0.5853,15.9426,0.0844],[-0.6274,15.948,0.0851],[-0.6673,15.9535,0.0857],[-0.7053,15.9591,0.0863],[-0.7413,15.9647,0.087],[-0.7754,15.9704,0.0876],[-0.8078,15.9762,0.0883],[-0.8385,15.982,0.0889],[-0.8494,16.01,0.0899],[-0.859,16.038,0.0909],[-0.8675,16.0661,0.0919],[-0.8749,16.0942,0.0929],[-0.8814,16.1223,0.0939],[-0.8869,16.1504,0.0948],[-0.8916,16.1786,0.0958],[-0.8955,16.2068,0.0968],[-0.8987,16.235,0.0978],[-0.9013,16.2633,0.0987],[-0.9032,16.2916,0.0997],[-0.9046,16.3199,0.1007],[-0.8944,16.3645,0.1018],[-0.8842,16.4092,0.1029],[-0.8741,16.4538,0.104],[-0.8639,16.4985,0.1051],[-0.8538,16.5431,0.1062],[-0.8438,16.5878,0.1073],[-0.8339,16.6324,0.1084],[-0.824,16.6771,0.1095],[-0.8142,16.7218,0.1105],[-0.8044,16.7664,0.1116],[-0.7948,16.8111,0.1127],[-0.7852,16.8558,0.1137],[-0.7555,16.9147,0.1148],[-0.7269,16.9736,0.1159],[-0.6992,17.0325,0.117],[-0.6725,17.0914,0.118],[-0.6466,17.1503,0.1191],[-0.6216,17.2092,0.1201],[-0.5974,17.268,0.1212],[-0.574,17.3268,0.1222],[-0.5513,17.3856,0.1232],[-0.5293,17.4444,0.1242],[-0.508,17.5032,0.1252],[-0.4874,17.562,0.1262],[-0.4597,17.6255,0.1271],[-0.4327,17.689,0.128],[-0.4066,17.7524,0.1289],[-0.3812,17.8159,0.1297],[-0.3566,17.8793,0.1306],[-0.3326,17.9428,0.1314],[-0.3093,18.0062,0.1323],[-0.2867,18.0696,0.1331],[-0.2647,18.133,0.1339],[-0.2433,18.1964,0.1348],[-0.2225,18.2598,0.1356],[-0.2022,18.3231,0.1364],[-0.1828,18.3862,0.137],[-0.1638,18.4493,0.1375],[-0.1452,18.5123,0.1381],[-0.127,18.5754,0.1387],[-0.1092,18.6385,0.1392],[-0.0918,18.7015,0.1398],[-0.0747,18.7645,0.1403],[-0.058,18.8276,0.1409],[-0.0416,18.8906,0.1414],[-0.0256,18.9536,0.142],[-0.0099,19.0166,0.1425],[0.0055,19.0796,0.143],[0.014,19.1356,0.1432],[0.0224,19.1917,0.1435],[0.0307,19.2478,0.1437],[0.039,19.3039,0.1439],[0.0471,19.3599,0.1441],[0.0552,19.416,0.1443],[0.0631,19.4721,0.1445],[0.071,19.5282,0.1447],[0.0789,19.5842,0.1449],[0.0866,19.6403,0.1451],[0.0942,19.6964,0.1453],[0.1018,19.7525,0.1455],[0.1009,19.7966,0.1454],[0.1,19.8408,0.1453],[0.0991,19.8849,0.1451],[0.0981,19.9291,0.145],[0.0972,19.9732,0.1449],[0.0963,20.0173,0.1447],[0.0954,20.0615,0.1446],[0.0945,20.1056,0.1445],[0.0936,20.1498,0.1443],[0.0927,20.1939,0.1442],[0.0918,20.2381,0.1441],[0.0909,20.2822,0.1439],[0.0879,20.3193,0.1435],[0.0849,20.3564,0.143],[0.0819,20.3934,0.1426],[0.0789,20.4305,0.1422],[0.0759,20.4676,0.1417],[0.0729,20.5047,0.1413],[0.0698,20.5417,0.1408],[0.0668,20.5788,0.1404],[0.0637,20.6159,0.14],[0.0607,20.6529,0.1395],[0.0576,20.69,0.1391],[0.0545,20.7271,0.1387],[0.0551,20.7616,0.1381],[0.0558,20.7961,0.1375],[0.0564,20.8306,0.1369],[0.0572,20.865,0.1363],[0.0579,20.8995,0.1357],[0.0587,20.934,0.1351],[0.0596,20.9685,0.1345],[0.0605,21.003,0.1339],[0.0614,21.0375,0.1333],[0.0624,21.0719,0.1327],[0.0635,21.1064,0.1321],[0.0645,21.1409,0.1315],[0.0686,21.174,0.131],[0.0728,21.2071,0.1305],[0.077,21.2402,0.1299],[0.0814,21.2733,0.1294],[0.0858,21.3064,0.1289],[0.0904,21.3395,0.1284],[0.095,21.3726,0.1279],[0.0997,21.4057,0.1274],[0.1046,21.4389,0.1269],[0.1095,21.472,0.1263],[0.1146,21.5051,0.1258],[0.1198,21.5383,0.1253],[0.1283,21.5696,0.125],[0.1369,21.6009,0.1246],[0.1457,21.6322,0.1242],[0.1546,21.6636,0.1239],[0.1637,21.6949,0.1235],[0.1729,21.7263,0.1232],[0.1822,21.7577,0.1228],[0.1916,21.7891,0.1225],[0.2013,21.8205,0.1221],[0.211,21.852,0.1217],[0.2209,21.8834,0.1214],[0.2309,21.9149,0.121],[0.2417,21.9445,0.1207],[0.2526,21.9741,0.1204],[0.2637,22.0038,0.1201],[0.2749,22.0334,0.1198],[0.2863,22.0631,0.1195],[0.2978,22.0928,0.1192],[0.3095,22.1225,0.1189],[0.3213,22.1523,0.1186],[0.3334,22.1821,0.1183],[0.3455,22.2119,0.1179],[0.3579,22.2417,0.1176],[0.3704,22.2715,0.1173],[0.3824,22.3005,0.117],[0.3944,22.3295,0.1168],[0.4067,22.3585,0.1165],[0.4191,22.3875,0.1162],[0.4317,22.4166,0.1159],[0.4445,22.4457,0.1156],[0.4574,22.4748,0.1153],[0.4705,22.5039,0.115],[0.4837,22.533,0.1147],[0.4971,22.5622,0.1144],[0.5107,22.5914,0.1142],[0.5245,22.6206,0.1139]],f:[[-0.5684,15.6881,0.0845],[-0.5684,15.659,0.0845],[-0.5684,15.6308,0.0845],[-0.5684,15.6037,0.0845],[-0.5684,15.5777,0.0844],[-0.5684,15.5523,0.0844],[-0.5684,15.5276,0.0844],[-0.5684,15.5034,0.0845],[-0.5684,15.4798,0.0846],[-0.5684,15.4572,0.0847],[-0.5684,15.4356,0.0848],[-0.5684,15.4155,0.0851],[1.7658,15.7543,0.0677],[1.6248,15.7529,0.0685],[1.4878,15.7514,0.0694],[1.3549,15.7497,0.0702],[1.2261,15.7478,0.071],[1.1013,15.7459,0.0718],[0.9805,15.7438,0.0726],[0.8636,15.7417,0.0734],[0.7507,15.7395,0.0741],[0.6416,15.7373,0.0749],[0.5363,15.735,0.0757],[0.4348,15.7327,0.0764],[0.3375,15.7321,0.0772],[0.2441,15.7315,0.0779],[0.1545,15.7309,0.0787],[0.0685,15.7303,0.0794],[-0.0139,15.7298,0.0801],[-0.0928,15.7293,0.0808],[-0.1684,15.7288,0.0815],[-0.2408,15.7284,0.0822],[-0.31,15.728,0.0829],[-0.3762,15.7277,0.0836],[-0.4395,15.7275,0.0843],[-0.5,15.7273,0.085],[-0.5537,15.7308,0.0857],[-0.6047,15.7343,0.0865],[-0.6531,15.7379,0.0872],[-0.699,15.7416,0.0879],[-0.7425,15.7453,0.0886],[-0.7838,15.7491,0.0894],[-0.8229,15.753,0.0901],[-0.86,15.757,0.0908],[-0.8951,15.761,0.0915],[-0.9283,15.7651,0.0922],[-0.9598,15.7692,0.0929],[-0.9896,15.7734,0.0936],[-0.9929,15.7972,0.0946],[-0.9953,15.8211,0.0956],[-0.997,15.845,0.0966],[-0.998,15.8689,0.0976],[-0.9984,15.8928,0.0986],[-0.9983,15.9168,0.0995],[-0.9976,15.9408,0.1005],[-0.9964,15.9648,0.1015],[-0.9948,15.9888,0.1025],[-0.9927,16.0129,0.1034],[-0.9903,16.0369,0.1044],[-0.9876,16.061,0.1054],[-0.9677,16.1003,0.1064],[-0.9484,16.1396,0.1073],[-0.9296,16.1788,0.1083],[-0.9112,16.2181,0.1093],[-0.8933,16.2573,0.1103],[-0.8759,16.2966,0.1113],[-0.8589,16.3358,0.1122],[-0.8423,16.375,0.1132],[-0.8261,16.4142,0.1142],[-0.8103,16.4534,0.1151],[-0.7948,16.4926,0.1161],[-0.7797,16.5318,0.117],[-0.7556,16.5815,0.1179],[-0.7322,16.6312,0.1187],[-0.7095,16.6809,0.1196],[-0.6873,16.7305,0.1204],[-0.6657,16.7802,0.1212],[-0.6447,16.8298,0.1221],[-0.6242,16.8795,0.1229],[-0.6042,16.9291,0.1237],[-0.5848,16.9787,0.1245],[-0.5658,17.0283,0.1253],[-0.5474,17.0779,0.1261],[-0.5293,17.1275,0.1269],[-0.5108,17.1807,0.1276],[-0.4927,17.2339,0.1282],[-0.4749,17.287,0.1289],[-0.4575,17.3402,0.1295],[-0.4405,17.3934,0.1302],[-0.4238,17.4466,0.1308],[-0.4075,17.4998,0.1314],[-0.3915,17.5529,0.1321],[-0.3758,17.6061,0.1327],[-0.3604,17.6593,0.1333],[-0.3453,17.7125,0.1339],[-0.3305,17.7657,0.1346],[-0.3196,17.8202,0.1349],[-0.3087,17.8747,0.1353],[-0.2981,17.9293,0.1356],[-0.2875,17.9838,0.136],[-0.2771,18.0383,0.1363],[-0.2668,18.0929,0.1367],[-0.2566,18.1475,0.137],[-0.2465,18.202,0.1374],[-0.2366,18.2566,0.1377],[-0.2268,18.3112,0.138],[-0.217,18.3658,0.1384],[-0.2074,18.4204,0.1387],[-0.2055,18.4741,0.1388],[-0.2036,18.5278,0.1388],[-0.2018,18.5815,0.1388],[-0.1999,18.6352,0.1388],[-0.198,18.6889,0.1389],[-0.1962,18.7426,0.1389],[-0.1943,18.7963,0.1389],[-0.1925,18.8499,0.139],[-0.1906,18.9036,0.139],[-0.1888,18.9573,0.139],[-0.187,19.011,0.1391],[-0.1852,19.0648,0.1391],[-0.1841,19.1168,0.1388],[-0.1829,19.1689,0.1386],[-0.1817,19.221,0.1383],[-0.1805,19.273,0.138],[-0.1793,19.3251,0.1378],[-0.1781,19.3772,0.1375],[-0.1769,19.4293,0.1372],[-0.1756,19.4814,0.137],[-0.1743,19.5335,0.1367],[-0.173,19.5856,0.1364],[-0.1717,19.6377,0.1362],[-0.1703,19.6898,0.1359],[-0.1641,19.7377,0.1355],[-0.1578,19.7856,0.135],[-0.1514,19.8335,0.1346],[-0.1449,19.8814,0.1341],[-0.1382,19.9293,0.1337],[-0.1314,19.9772,0.1332],[-0.1246,20.0252,0.1328],[-0.1176,20.0731,0.1323],[-0.1104,20.1211,0.1319],[-0.1032,20.1691,0.1314],[-0.0958,20.2171,0.131],[-0.0884,20.2651,0.1305],[-0.0802,20.3049,0.13],[-0.0719,20.3446,0.1295],[-0.0635,20.3844,0.1289],[-0.0549,20.4242,0.1284],[-0.0461,20.464,0.1278],[-0.0371,20.5038,0.1273],[-0.028,20.5436,0.1268],[-0.0187,20.5834,0.1262],[-0.0092,20.6232,0.1257],[0.0004,20.663,0.1252],[0.0102,20.7029,0.1246],[0.0202,20.7427,0.1241],[0.023,20.7675,0.1236],[0.0259,20.7923,0.1232],[0.0288,20.817,0.1227],[0.0318,20.8418,0.1222],[0.0349,20.8666,0.1218],[0.038,20.8914,0.1213],[0.0412,20.9162,0.1208],[0.0445,20.941,0.1204],[0.0478,20.9657,0.1199],[0.0512,20.9905,0.1195],[0.0547,21.0153,0.119],[0.0583,21.0401,0.1186],[0.045,21.0433,0.1183],[0.0315,21.0465,0.118],[0.018,21.0498,0.1177],[0.0043,21.053,0.1175],[-0.0095,21.0562,0.1172],[-0.0235,21.0593,0.1169],[-0.0375,21.0625,0.1166],[-0.0517,21.0657,0.1164],[-0.0661,21.0689,0.1161],[-0.0806,21.072,0.1158],[-0.0952,21.0752,0.1155],[-0.1099,21.0783,0.1152],[-0.1287,21.0754,0.115],[-0.1476,21.0724,0.1148],[-0.1667,21.0694,0.1146],[-0.1859,21.0664,0.1144],[-0.2054,21.0634,0.1142],[-0.225,21.0603,0.114],[-0.2448,21.0573,0.1138],[-0.2648,21.0542,0.1136],[-0.285,21.0511,0.1134],[-0.3053,21.048,0.1132],[-0.3258,21.0449,0.113],[-0.3465,21.0417,0.1128],[-0.368,21.0362,0.1126],[-0.3897,21.0307,0.1124],[-0.4115,21.0251,0.1122],[-0.4336,21.0196,0.112],[-0.4558,21.014,0.1119],[-0.4781,21.0084,0.1117],[-0.5007,21.0028,0.1115],[-0.5234,20.9972,0.1113],[-0.5463,20.9916,0.1111],[-0.5694,20.986,0.1109],[-0.5927,20.9803,0.1107],[-0.6161,20.9747,0.1105]]}};
+
+const PCT_Z = {
+  3:  -1.8807936081512509,
+  10: -1.2815515655446004,
+  25: -0.6744897501960817,
+  50: 0,
+  75: 0.6744897501960817,
+  90: 1.2815515655446004,
+  97: 1.8807936081512509
+};
+const PCT_LIST = [3, 10, 25, 50, 75, 90, 97];
+
+/* ---------- 통계 계산 ---------- */
+// 표준정규분포 누적확률 (Abramowitz & Stegun 26.2.17, 오차 < 7.5e-8)
+function normCdf(z){
+  const az = Math.abs(z);
+  const t = 1 / (1 + 0.2316419 * az);
+  const d = 0.3989422804014327 * Math.exp(-az * az / 2);
+  let p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z >= 0 ? 1 - p : p;
+}
+function valueFromZ(L, M, S, z){
+  if (Math.abs(L) < 1e-9) return M * Math.exp(S * z);
+  const base = 1 + L * S * z;
+  if (base <= 0) return NaN;
+  return M * Math.pow(base, 1 / L);
+}
+function zFromValue(L, M, S, x){
+  if (Math.abs(L) < 1e-9) return Math.log(x / M) / S;
+  return (Math.pow(x / M, L) - 1) / (L * S);
+}
+const METRIC_OFF = { h: 0, w: 0, b: 24 };
+function lmsRows(metric, sex){ return LMS[metric][sex === 'f' ? 'f' : 'm']; }
+// 개월수 선형 보간으로 L·M·S 구하기 (도표 범위 밖이면 null)
+function lmsAt(metric, sex, month){
+  const rows = lmsRows(metric, sex);
+  const off = METRIC_OFF[metric];
+  const idx = month - off;
+  if (idx < 0 || idx > rows.length - 1) return null;
+  const i0 = Math.floor(idx), i1 = Math.min(rows.length - 1, i0 + 1);
+  const t = idx - i0, a = rows[i0], b = rows[i1];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+// 50백분위(중앙값) 값 — 연간 표준 증가폭 계산에 사용
+function medianAt(metric, sex, month){
+  const p = lmsAt(metric, sex, clamp(month, METRIC_OFF[metric], MAX_MONTH));
+  return p ? p[1] : null;
+}
+// 값 → 백분위(%). 도표 범위 밖이면 null
+function percentileOf(metric, sex, month, value){
+  const p = lmsAt(metric, sex, month);
+  if (!p || !(value > 0)) return null;
+  const z = zFromValue(p[0], p[1], p[2], value);
+  if (!isFinite(z)) return null;
+  return normCdf(z) * 100;
+}
+
+/* ---------- 날짜·개월수 ---------- */
+function daysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+function addMonthsClamped(d, n){
+  const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  const total = y * 12 + m + n;
+  const ny = Math.floor(total / 12), nm = ((total % 12) + 12) % 12;
+  return new Date(ny, nm, Math.min(day, daysInMonth(ny, nm)));
+}
+function addYearsClamped(d, n){ return addMonthsClamped(d, n * 12); }
+const dayDiff = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+// 만 개월수: 완료 개월 + 다음 개월까지의 진행률(0~1)
+function ageAt(birthISO, dateISO){
+  if (!birthISO || !dateISO) return null;
+  const b = parseISO(birthISO), d = parseISO(dateISO);
+  if (d < b) return { months: -1, frac: 0, exact: -1 };
+  let total = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
+  if (addMonthsClamped(b, total) > d) total -= 1;
+  const anchor = addMonthsClamped(b, total);
+  const next = addMonthsClamped(b, total + 1);
+  const frac = next > anchor ? (d - anchor) / (next - anchor) : 0;
+  return { months: total, frac: frac, exact: total + frac };
+}
+function ageText(months){
+  if (months == null || months < 0) return '–';
+  const y = Math.floor(months / 12), m = months % 12;
+  return y > 0 ? ('만 ' + y + '세' + (m ? ' ' + m + '개월' : '')) : (m + '개월');
+}
+function ageTextYears(months){  // 연간 탭용
+  const y = Math.floor(months / 12);
+  return '만 ' + y + '세';
+}
+function fmtDate(s){
+  if (!s) return '–';
+  const p = String(s).split('-');
+  return p[0] + '.' + p[1] + '.' + p[2];
+}
+function fmtDate2(s){  // 21.04.17
+  const p = String(s).split('-');
+  return p[0].slice(2) + '.' + p[1] + '.' + p[2];
+}
+function fmtYM(s){  // 21.04
+  const p = String(s).split('-');
+  return p[0].slice(2) + '.' + p[1];
+}
+function fmtDateShort(s){
+  const p = String(s).split('-');
+  return p[1] + '.' + p[2];
+}
+function agoText(s){
+  const d = dayDiff(s, todayISO);
+  if (d <= 0) return '오늘';
+  if (d === 1) return '어제';
+  if (d < 30) return d + '일 전';
+  if (d < 365) return Math.round(d / 30) + '개월 전';
+  return (d / 365).toFixed(1).replace(/\.0$/, '') + '년 전';
+}
+
+/* ---------- 데이터 정리 ---------- */
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function uidKid(){ return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function sanitizeChild(c){
+  if (!c || typeof c !== 'object') return null;
+  const name = String(c.name || '').trim().slice(0, 12);
+  if (!name) return null;
+  const sex = c.sex === 'f' || c.sex === 'F' || c.sex === 'female' ? 'f' : 'm';
+  const color = /^#[0-9A-Fa-f]{6}$/.test(String(c.color || '')) ? String(c.color) : KID_COLORS[0];
+  let birth = /^\d{4}-\d{2}-\d{2}$/.test(String(c.birth || '')) ? String(c.birth) : '';
+  if (birth && parseISO(birth) > new Date()) birth = '';
+  return { id: c.id ? String(c.id) : uidKid(), name: name, sex: sex, birth: birth, color: color, createdAt: Number(c.createdAt) || Date.now() };
+}
+function sanitizeRecord(r, kidIds){
+  if (!r || typeof r !== 'object') return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ''))) return null;
+  const h = Number(r.height), w = Number(r.weight);
+  const height = isFinite(h) && h >= 20 && h <= 260 ? Math.round(h * 10) / 10 : null;
+  const weight = isFinite(w) && w >= 0.5 && w <= 250 ? Math.round(w * 10) / 10 : null;
+  if (height == null && weight == null) return null;
+  const childId = String(r.childId || '');
+  if (kidIds && !kidIds.has(childId)) return null;
+  return {
+    id: r.id ? String(r.id) : uid(),
+    childId: childId,
+    date: String(r.date),
+    height: height, weight: weight,
+    note: String(r.note || '').slice(0, 120),
+    createdAt: Number(r.createdAt) || Date.now()
+  };
+}
+function kidById(id){ return db.children.find(c => c.id === id) || null; }
+function activeChild(){
+  return kidById(view.child) || db.children[0] || null;
+}
+function recordsOf(child, asc){
+  if (!child) return [];
+  const list = db.records.filter(r => r.childId === child.id);
+  list.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  return asc === false ? list.slice().reverse() : list;
+}
+function childColor(c, i){ return c ? c.color : KID_COLORS[(i || 0) % KID_COLORS.length]; }
+function tintOf(color){
+  const i = KID_COLORS.indexOf(color);
+  if (i >= 0) return KID_TINT[i];
+  return '#EFF3E7';
+}
+function kidEmoji(c){ return !c ? '🧒' : (c.sex === 'f' ? '👧' : '👦'); }
+
+/* ---------- 저장 ---------- */
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  catch(e){ console.warn(e); toast('저장 공간이 가득 찼어요. 백업 후 오래된 기록을 정리해 주세요.'); }
+}
+function load(){
+  let raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  if (raw){
+    try{
+      const d = JSON.parse(raw);
+      if (d && typeof d === 'object'){
+        db.version = 1;
+        db.children = Array.isArray(d.children) ? d.children.map(sanitizeChild).filter(Boolean) : [];
+        const ids = new Set(db.children.map(c => c.id));
+        db.records = Array.isArray(d.records) ? d.records.map(r => sanitizeRecord(r, ids)).filter(Boolean) : [];
+        db.settings = (d.settings && typeof d.settings === 'object') ? d.settings : {};
+        return;
+      }
+    }catch(e){ console.warn('저장된 데이터를 읽지 못했어요', e); }
+  }
+  // 첫 실행: 이름만 있는 자리표시 아이 하나
+  db.children = [sanitizeChild({ id: uidKid(), name: DEFAULT_KID_NAME, sex: 'm', birth: '', color: KID_COLORS[0], createdAt: Date.now() })].filter(Boolean);
+  db.records = [];
+  save();
+}
+
+/* ---------- 공용 UI ---------- */
+let toastTimer = 0;
+function toast(msg, actionLabel, actionFn){
+  const t = $('#toast');
+  t.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+  if (actionLabel){
+    const b = document.createElement('button');
+    b.textContent = actionLabel;
+    b.onclick = () => { hideToast(); if (actionFn) actionFn(); };
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, actionLabel ? 5200 : 2400);
+}
+function hideToast(){ $('#toast').classList.remove('show'); }
+function openSheet(id){
+  const w = document.getElementById(id);
+  if (!w) return;
+  w.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(el){
+  const w = el || $('.sheet-wrap.open');
+  if (!w) return;
+  w.classList.remove('open');
+  if (!$('.sheet-wrap.open')) document.body.style.overflow = '';
+}
+$$('.sheet-wrap').forEach(w => {
+  w.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(w); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    const open = $$('.sheet-wrap.open');
+    if (open.length) closeSheet(open[open.length - 1]);
+  }
+});
+
+/* ---------- 측정값 → 백분위 ---------- */
+function statsOf(child, rec){
+  if (!child || !child.birth || !rec) return null;
+  const age = ageAt(child.birth, rec.date);
+  if (!age || age.exact < 0) return { age: age, out: true };
+  if (age.exact > MAX_MONTH) return { age: age, out: true };
+  const out = { age: age, out: false, height: null, weight: null, bmi: null };
+  if (rec.height) {
+    const p = percentileOf('h', child.sex, age.exact, rec.height);
+    if (p != null) out.height = { v: rec.height, pct: p };
+  }
+  if (rec.weight) {
+    const p = percentileOf('w', child.sex, age.exact, rec.weight);
+    if (p != null) out.weight = { v: rec.weight, pct: p };
+  }
+  if (rec.height && rec.weight && age.exact >= 24) {
+    const bmi = Math.round((rec.weight / Math.pow(rec.height / 100, 2)) * 10) / 10;
+    const p = percentileOf('b', child.sex, age.exact, bmi);
+    if (p != null) out.bmi = { v: bmi, pct: p };
+  }
+  return out;
+}
+function pctBadge(p){
+  if (p == null) return '<span class="pstat none">–</span>';
+  let cls = 'mid';
+  if (p < 3 || p >= 97) cls = 'out';
+  else if (p < 10 || p >= 90) cls = 'edge';
+  let txt;
+  if (p < 0.1) txt = '<0.1백분위';
+  else if (p > 99.9) txt = '>99.9백분위';
+  else txt = p.toFixed(1) + '백분위';
+  return '<span class="pstat ' + cls + '">' + txt + '</span>';
+}
+function num(v, d){
+  if (v == null) return '–';
+  const n = d == null ? 1 : d;
+  return v.toFixed(n).replace(/\.0$/, '');
+}
+// 축 눈금 간격을 1·2·2.5·5·10 배수로 정리
+function niceStep(span, count){
+  const raw = span / Math.max(2, count || 5);
+  const mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+  const norm = raw / mag;
+  const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+  return mult * mag;
+}
+
+/* ---------- 아이 전환 바 ---------- */
+function renderKidBar(){
+  const bar = $('#kidBar');
+  if (!bar) return;
+  const old = $('#kidScroll');
+  const prevLeft = old ? old.scrollLeft : 0;
+  bar.innerHTML = '';
+  const scroll = document.createElement('div');
+  scroll.className = 'kids-scroll';
+  scroll.id = 'kidScroll';
+  db.children.forEach(c => {
+    const on = activeChild() && activeChild().id === c.id;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kid-chip' + (on ? ' on' : '');
+    b.dataset.kid = c.id;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on){ b.style.background = c.color; b.style.borderColor = c.color; b.style.color = '#fff'; }
+    const av = document.createElement('span');
+    av.className = 'kav';
+    av.textContent = kidEmoji(c);
+    b.appendChild(av);
+    b.appendChild(document.createTextNode(c.name));
+    scroll.appendChild(b);
+  });
+  bar.appendChild(scroll);
+  const mg = document.createElement('button');
+  mg.type = 'button';
+  mg.className = 'kid-chip manage';
+  mg.id = 'btnKidManage';
+  mg.textContent = '+ 아이 관리';
+  mg.onclick = () => openKids();
+  bar.appendChild(mg);
+  scroll.scrollLeft = prevLeft;
+}
+$('#kidBar').addEventListener('click', e => {
+  const b = e.target.closest('.kid-chip[data-kid]');
+  if (b) setChild(b.dataset.kid);
+});
+function setChild(id){
+  if (!kidById(id)) return;
+  view.child = id;
+  view.selPoint = null;
+  db.settings.lastChild = id;
+  save();
+  render();
+}
+
+/* ---------- 기록 화면 ---------- */
+function renderHero(){
+  const hero = $('#heroCard');
+  const child = activeChild();
+  if (!child){
+    hero.style.setProperty('--kid-tint', '#EFF3E7');
+    hero.innerHTML =
+      '<div class="onboard">' +
+        '<div class="ob-em">🧒</div>' +
+        '<h2>아이를 먼저 등록해 주세요</h2>' +
+        '<p>이름과 생년월일, 성별을 넣으면 개월수와 성장도표 백분위를 계산해 드려요.</p>' +
+        '<div class="row"><button class="pill dark" id="obAddKid">아이 등록하기</button>' +
+        '<button class="pill" id="obSample">샘플로 둘러보기</button></div>' +
+      '</div>';
+    $('#obAddKid').onclick = () => openKidForm(null);
+    $('#obSample').onclick = () => addSamples();
+    return;
+  }
+  hero.style.setProperty('--kid-tint', tintOf(child.color));
+  const recs = recordsOf(child, false);
+  const latest = recs[0] || null;
+  const ageNow = child.birth ? ageAt(child.birth, todayISO) : null;
+  const sexLabel = child.sex === 'f' ? '여아' : '남아';
+
+  if (!child.birth){
+    hero.innerHTML =
+      '<div class="onboard">' +
+        '<div class="hero-kid"><b>' + escXML(child.name) + '</b></div>' +
+        '<h2 style="margin-top:10px">생년월일을 등록해 주세요</h2>' +
+        '<p>생년월일이 있어야 측정일의 개월수를 세고, 2017 성장도표 백분위를 계산할 수 있어요.</p>' +
+        '<div class="row"><button class="pill dark" id="obSetKid">아이 정보 넣기</button>' +
+        '<button class="pill" id="obSample2">샘플로 둘러보기</button></div>' +
+      '</div>';
+    $('#obSetKid').onclick = () => openKidForm(child.id);
+    $('#obSample2').onclick = () => addSamples();
+    return;
+  }
+
+  const st = latest ? statsOf(child, latest) : null;
+  const hTxt = st && st.height ? num(st.height.v) : '–';
+  const wTxt = st && st.weight ? num(st.weight.v) : '–';
+  const bTxt = st && st.bmi ? num(st.bmi.v) : '–';
+  const outNote = st && st.out ? '<span>도표 범위(만 18세 11개월)를 벗어난 기록이에요</span>' : '';
+  hero.innerHTML =
+    '<div class="hero-top">' +
+      '<div>' +
+        '<div class="hero-kid"><b>' + escXML(child.name) + '</b><span class="tagx">' + sexLabel + '</span></div>' +
+        '<div class="hero-age"><b>' + ageText(ageNow ? ageNow.months : null) + '</b>' +
+          '<span>' + (ageNow ? ageNow.months + '개월 · 오늘 기준' : '오늘 기준') + '</span></div>' +
+      '</div>' +
+      '<button class="icon-btn" id="btnHeroEdit" aria-label="아이 정보 수정" style="width:36px;height:36px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7180" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">' +
+        '<path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4z"/></svg></button>' +
+    '</div>' +
+    '<div class="hero-stats">' +
+      '<div class="stat"><span class="sl">키</span><span class="sv">' + hTxt + (st && st.height ? '<small>cm</small>' : '') + '</span>' +
+        '<div class="sb">' + pctBadge(st && st.height ? st.height.pct : null) + '</div></div>' +
+      '<div class="stat"><span class="sl">몸무게</span><span class="sv">' + wTxt + (st && st.weight ? '<small>kg</small>' : '') + '</span>' +
+        '<div class="sb">' + pctBadge(st && st.weight ? st.weight.pct : null) + '</div></div>' +
+      '<div class="stat"><span class="sl">BMI</span><span class="sv">' + bTxt + '</span>' +
+        '<div class="sb">' + pctBadge(st && st.bmi ? st.bmi.pct : null) + '</div></div>' +
+    '</div>' +
+    '<div class="hero-foot">' + (latest
+      ? '최근 측정 <b style="color:#5B6270">' + fmtDate(latest.date) + '</b> <span class="dot">·</span> ' + agoText(latest.date) +
+        (ageNow && ageNow.months < 24 ? ' <span class="dot">·</span> BMI 백분위는 만 2세부터 볼 수 있어요' : '') + outNote
+      : '아직 측정 기록이 없어요. 첫 기록을 남겨 보세요.') + '</div>';
+  $('#btnHeroEdit').onclick = () => openKidForm(child.id);
+}
+
+function renderRecords(){
+  const child = activeChild();
+  const list = $('#recList');
+  const recs = recordsOf(child, false);
+  $('#recSub').innerHTML = child
+    ? (recs.length ? '누적 <b style="color:#5B6270">' + recs.length + '회</b> · 최근 ' + fmtDate(recs[0].date) : '아직 기록이 없어요')
+    : '아이를 등록한 뒤 기록할 수 있어요';
+  const srcEl = $('#recSrc');
+  if (srcEl) srcEl.classList.toggle('hidden', !recs.length);
+  if (!child){
+    list.innerHTML = '<div class="empty"><div class="em">🧒</div><p>아이를 등록하면 기록이 쌓여요</p>' +
+      '<div class="row"><button class="pill dark" id="emptyAddKid">아이 등록하기</button></div></div>';
+    $('#emptyAddKid').onclick = () => openKidForm(null);
+    return;
+  }
+  if (!child.birth){
+    list.innerHTML = '<div class="empty"><div class="em">🎂</div><p>생년월일을 넣어 주세요</p><p>측정일의 개월수와 백분위를 계산하는 데 꼭 필요해요</p>' +
+      '<div class="row"><button class="pill dark" id="emptyBirth">생년월일 넣기</button></div></div>';
+    $('#emptyBirth').onclick = () => openKidForm(child.id);
+    return;
+  }
+  if (!recs.length){
+    list.innerHTML = '<div class="empty"><div class="em">📏</div><p>첫 측정을 기록해 보세요</p><p>키와 몸무게를 넣으면 또래 백분위를 바로 보여 드려요</p>' +
+      '<div class="row"><button class="pill dark" id="emptyAddRec">기록 추가하기</button>' +
+      (db.children.length <= 1 ? '<button class="pill" id="emptySample">샘플 보기</button>' : '') + '</div></div>';
+    $('#emptyAddRec').onclick = () => openRecSheet(null);
+    if ($('#emptySample')) $('#emptySample').onclick = () => addSamples();
+    return;
+  }
+  // 오름차순으로 이전 기록과의 차이를 계산
+  const asc = recordsOf(child);
+  const prevOf = {};
+  asc.forEach((r, i) => { prevOf[r.id] = i > 0 ? asc[i - 1] : null; });
+
+  list.innerHTML = recs.map(r => {
+    const st = statsOf(child, r);
+    const prev = prevOf[r.id];
+    let deltas = '';
+    if (prev){
+      const dh = (r.height && prev.height) ? r.height - prev.height : null;
+      const dw = (r.weight && prev.weight) ? r.weight - prev.weight : null;
+      if (dh != null || dw != null){
+        deltas = '<div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">' +
+          (dh != null ? '<span class="rec-delta">' + (dh >= 0 ? '▲' : '▼') + ' ' + Math.abs(dh).toFixed(1) + 'cm</span>' : '') +
+          (dw != null ? '<span class="rec-delta w">' + (dw >= 0 ? '▲' : '▼') + ' ' + Math.abs(dw).toFixed(1) + 'kg</span>' : '') +
+          '</div>';
+      }
+    }
+    const ageTxt = st && st.age && st.age.months >= 0
+      ? (st.age.months >= 12 ? ageText(st.age.months) + ' · ' + st.age.months + '개월' : ageText(st.age.months))
+      : '–';
+    return '<button class="rec" data-rec="' + r.id + '">' +
+      '<div class="rec-top"><span class="rec-date">' + fmtDate(r.date) + '</span>' +
+        '<span class="rec-age">' + ageTxt + '</span></div>' +
+      '<div class="rec-vals">' +
+        '<div class="rv"><div class="rl">키</div><div class="rn">' + (r.height ? num(r.height) + '<small>cm</small>' : '–') + '</div>' +
+          '<div class="rb">' + pctBadge(st && st.height ? st.height.pct : null) + '</div></div>' +
+        '<div class="rv"><div class="rl">몸무게</div><div class="rn">' + (r.weight ? num(r.weight) + '<small>kg</small>' : '–') + '</div>' +
+          '<div class="rb">' + pctBadge(st && st.weight ? st.weight.pct : null) + '</div></div>' +
+        '<div class="rv"><div class="rl">BMI</div><div class="rn">' + (st && st.bmi ? num(st.bmi.v) : '–') + '</div>' +
+          '<div class="rb">' + pctBadge(st && st.bmi ? st.bmi.pct : null) + '</div></div>' +
+      '</div>' +
+      (r.note ? '<div class="rec-note">' + escXML(r.note) + '</div>' : '') +
+      (st && st.out ? '<div class="rec-note" style="color:#B4574A">도표 범위(만 18세 11개월) 밖 기록이라 백분위를 계산할 수 없어요</div>' : '') +
+      deltas +
+    '</button>';
+  }).join('');
+
+  $$('#recList .rec').forEach(el => {
+    el.onclick = () => openRecSheet(el.dataset.rec);
+  });
+}
+
+/* ---------- 성장 곡선 ---------- */
+const RANGES = [
+  ['auto', '자동'],
+  ['0:36', '0~36개월'],
+  ['0:72', '0~72개월'],
+  ['24:72', '24~72개월'],
+  ['36:120', '36~120개월'],
+  ['0:227', '전체(0~18세)']
+];
+function rangeMonths(){
+  const child = activeChild();
+  const recs = child && child.birth ? recordsOf(child) : [];
+  const months = recs.map(r => { const a = ageAt(child.birth, r.date); return a && a.exact >= 0 ? a.exact : null; }).filter(v => v != null);
+  const ageNow = (child && child.birth) ? (ageAt(child.birth, todayISO) || { exact: 0 }).exact : 0;
+  if (view.range === 'auto'){
+    // 기록이 짧으면 전체, 길면 요즘 흐름이 잘 보이도록 최근 구간에 초점
+    const first = months.length ? Math.min.apply(null, months) : ageNow;
+    const last = months.length ? Math.max.apply(null, months) : ageNow;
+    const anchor = Math.max(ageNow, last);
+    let lo, hi;
+    if (last - first <= 40 && months.length){
+      lo = first - 2; hi = anchor + 2;
+    } else {
+      lo = anchor - 24; hi = anchor + 3;
+    }
+    lo = clamp(lo, 0, MAX_MONTH); hi = clamp(hi, 0, MAX_MONTH);
+    if (hi - lo < 9){ hi = Math.min(MAX_MONTH, lo + 9); if (hi - lo < 9) lo = Math.max(0, hi - 9); }
+    return [Math.floor(lo), Math.ceil(hi)];
+  }
+  const p = view.range.split(':').map(Number);
+  return [p[0], p[1]];
+}
+function renderChart(){
+  const box = $('#chartBox');
+  if (!box) return;
+  $('#metricSeg').querySelectorAll('button').forEach(b => {
+    const on = b.dataset.metric === view.metric;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#chartBadge').textContent = view.metric === 'height' ? '키' : '몸무게';
+  const child = activeChild();
+  const metric = view.metric === 'height' ? 'h' : 'w';
+  const unit = view.metric === 'height' ? 'cm' : 'kg';
+
+  $('#rangeRow').innerHTML = RANGES.map(r =>
+    '<button class="rchip' + (view.range === r[0] ? ' on' : '') + '" data-range="' + r[0] + '">' + r[1] + '</button>'
+  ).join('');
+  $$('#rangeRow .rchip').forEach(b => { b.onclick = () => { view.range = b.dataset.range; view.selPoint = null; renderChart(); }; });
+
+  if (!child || !child.birth){
+    box.innerHTML = '<div class="empty" style="margin-top:10px"><div class="em">📈</div>' +
+      '<p>' + (child ? '생년월일을 넣으면 성장 곡선이 그려져요' : '아이를 등록하면 성장 곡선이 그려져요') + '</p>' +
+      '<div class="row"><button class="pill dark" id="chartSetKid">' + (child ? '생년월일 넣기' : '아이 등록하기') + '</button></div></div>';
+    $('#chartSetKid').onclick = () => openKidForm(child ? child.id : null);
+    $('#chartTip').classList.add('hidden');
+    return;
+  }
+
+  const [m0, m1] = rangeMonths();
+  const W = Math.max(230, Math.floor(box.clientWidth || (window.innerWidth - 64)));
+  chartW = W;
+  const H = 238, padL = 34, padR = 12, padT = 12, padB = 26;
+  const xOf = m => padL + (m - m0) / Math.max(1, (m1 - m0)) * (W - padL - padR);
+
+  // 배경 백분위 곡선
+  const step = (m1 - m0) > 120 ? 2 : 1;
+  const curves = PCT_LIST.map(p => {
+    const pts = [];
+    for (let m = m0; m <= m1 + 0.001; m += step){
+      const lms = lmsAt(metric, child.sex, m);
+      if (!lms) continue;
+      const v = valueFromZ(lms[0], lms[1], lms[2], PCT_Z[p]);
+      if (isFinite(v)) pts.push([m, v]);
+    }
+    return { p: p, pts: pts };
+  });
+  const vals = [];
+  curves.forEach(c => c.pts.forEach(pt => vals.push(pt[1])));
+  const recs = recordsOf(child).map(r => {
+    const a = ageAt(child.birth, r.date);
+    const v = view.metric === 'height' ? r.height : r.weight;
+    return (a && a.exact >= 0 && v) ? { m: a.exact, v: v, rec: r } : null;
+  }).filter(Boolean);
+  const inRange = recs.filter(p => p.m >= m0 && p.m <= m1);
+  inRange.forEach(p => vals.push(p.v));
+  if (!vals.length){ box.innerHTML = '<div class="empty"><div class="em">📈</div><p>이 구간에는 그릴 값이 없어요</p></div>'; return; }
+
+  let yMin = Math.min.apply(null, vals), yMax = Math.max.apply(null, vals);
+  const span = yMax - yMin || 1;
+  yMin -= span * 0.06; yMax += span * 0.06;
+  const yOf = v => H - padB - (v - yMin) / (yMax - yMin) * (H - padT - padB);
+  const path = pts => pts.map((pt, i) => (i ? 'L' : 'M') + xOf(pt[0]).toFixed(1) + ',' + yOf(pt[1]).toFixed(1)).join(' ');
+
+  const svg = [];
+  svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' +
+    (view.metric === 'height' ? '키' : '몸무게') + ' 성장 곡선">');
+  // 가로 눈금 (보기 좋은 단위로)
+  const yStep = niceStep(yMax - yMin, view.metric === 'height' ? 5 : 5);
+  const yDec = yStep < 1 ? 1 : 0;
+  for (let v = Math.ceil(yMin / yStep) * yStep; v <= yMax + 1e-9; v += yStep){
+    const y = yOf(v);
+    svg.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#F1EEE5" stroke-width="1"/>');
+    svg.push('<text class="axis-txt" x="' + (padL - 6) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="end">' + v.toFixed(yDec) + '</text>');
+  }
+  // 단위
+  svg.push('<text class="axis-txt strong" x="' + (padL - 6) + '" y="' + (padT + 6) + '" text-anchor="end">' + unit + '</text>');
+  // x축 눈금
+  const spanM = m1 - m0;
+  const xStep = spanM <= 15 ? 3 : spanM <= 42 ? 6 : spanM <= 96 ? 12 : spanM <= 160 ? 12 : 24;
+  for (let m = Math.ceil(m0 / xStep) * xStep; m <= m1 + 1e-9; m += xStep){
+    const x = xOf(m);
+    svg.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#F7F5EE" stroke-width="1"/>');
+    const label = (xStep === 12 || xStep === 24) ? (m / 12) + '세' : String(m);
+    svg.push('<text class="axis-txt" x="' + x.toFixed(1) + '" y="' + (H - padB + 14) + '" text-anchor="middle">' + label + '</text>');
+  }
+  if (xStep !== 12 && xStep !== 24){
+    svg.push('<text class="axis-txt" x="' + (W - padR) + '" y="' + (H - padB + 24) + '" text-anchor="end">개월</text>');
+  }
+  // 10~90 밴드
+  const bandLo = curves.find(c => c.p === 10), bandHi = curves.find(c => c.p === 90);
+  if (bandLo && bandHi && bandLo.pts.length){
+    const up = bandHi.pts.map(pt => xOf(pt[0]).toFixed(1) + ',' + yOf(pt[1]).toFixed(1));
+    const dn = bandLo.pts.slice().reverse().map(pt => xOf(pt[0]).toFixed(1) + ',' + yOf(pt[1]).toFixed(1));
+    svg.push('<polygon points="' + up.concat(dn).join(' ') + '" fill="#F0EDF8" opacity=".75"/>');
+  }
+  // 백분위 곡선
+  const pctLabels = [];
+  curves.forEach(c => {
+    if (!c.pts.length) return;
+    const mid = c.p === 50;
+    svg.push('<path d="' + path(c.pts) + '" fill="none" stroke="' + (mid ? '#B9B0D9' : '#DAD4EC') + '" stroke-width="' + (mid ? 2 : 1.3) + '" stroke-linejoin="round"/>');
+    if (c.p === 3 || c.p === 50 || c.p === 97){
+      const last = c.pts[c.pts.length - 1];
+      pctLabels.push({ p: c.p, mid: mid, x: xOf(last[0]) - 3, y: yOf(last[1]) - 5 });
+    }
+  });
+  // 라벨이 겹치지 않게 위아래로 최소 간격 유지
+  pctLabels.sort((a, b) => a.y - b.y);
+  pctLabels.forEach((l, i) => {
+    if (i > 0 && l.y - pctLabels[i - 1].y < 11) l.y = pctLabels[i - 1].y + 11;
+    l.y = clamp(l.y, padT + 8, H - padB - 2);
+  });
+  pctLabels.forEach(l => {
+    svg.push('<text class="pct-lbl' + (l.mid ? ' mid' : '') + '" x="' + l.x.toFixed(1) + '" y="' + l.y.toFixed(1) +
+      '" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:3px">' + l.p + '</text>');
+  });
+  // 아이 기록
+  if (inRange.length > 1){
+    svg.push('<path d="' + inRange.map((pt, i) => (i ? 'L' : 'M') + xOf(pt.m).toFixed(1) + ',' + yOf(pt.v).toFixed(1)).join(' ') +
+      '" fill="none" stroke="' + child.color + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>');
+  }
+  inRange.forEach(pt => {
+    const sel = view.selPoint === pt.rec.id;
+    const x = xOf(pt.m), y = yOf(pt.v);
+    if (sel){
+      svg.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + child.color + '" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>');
+    }
+    svg.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (sel ? 5.2 : 3.8) + '" fill="' + child.color + '" stroke="#fff" stroke-width="1.6"/>');
+  });
+  svg.push('</svg>');
+  box.innerHTML = svg.join('');
+
+  // 점 선택
+  const svgEl = box.querySelector('svg');
+  svgEl.addEventListener('click', ev => {
+    const rect = svgEl.getBoundingClientRect();
+    const scale = W / rect.width;
+    const px = (ev.clientX - rect.left) * scale, py = (ev.clientY - rect.top) * scale;
+    let best = null, bestD = 26;
+    inRange.forEach(pt => {
+      const d = Math.hypot(xOf(pt.m) - px, yOf(pt.v) - py);
+      if (d < bestD){ bestD = d; best = pt; }
+    });
+    if (best){
+      view.selPoint = view.selPoint === best.rec.id ? null : best.rec.id;
+      renderChart();
+    }
+  });
+  renderChartTip(inRange, unit);
+}
+
+function renderChartTip(inRange, unit){
+  const tip = $('#chartTip');
+  const child = activeChild();
+  if (!view.selPoint || !inRange.length){
+    tip.classList.add('hidden');
+    const outside = (child && child.birth) ? recordsOf(child).filter(r => {
+      const a = ageAt(child.birth, r.date);
+      const v = view.metric === 'height' ? r.height : r.weight;
+      const [m0, m1] = rangeMonths();
+      return a && v && (a.exact < m0 || a.exact > m1);
+    }).length : 0;
+    if (outside){
+      tip.classList.remove('hidden');
+      tip.innerHTML = '<div class="tip-hint">이 구간 밖에 기록 <b>' + outside + '개</b>가 더 있어요. 점을 누르면 그 기록을 볼 수 있고, 위에서 구간을 바꿀 수 있어요.</div>';
+    }
+    return;
+  }
+  const pt = inRange.find(p => p.rec.id === view.selPoint);
+  if (!pt){ tip.classList.add('hidden'); return; }
+  const st = statsOf(child, pt.rec);
+  const pct = st && (view.metric === 'height' ? st.height : st.weight) ? (view.metric === 'height' ? st.height.pct : st.weight.pct) : null;
+  tip.classList.remove('hidden');
+  tip.innerHTML =
+    '<div class="tip-top"><b>' + fmtDate(pt.rec.date) + '</b><span>' + ageText(pt.m > 0 ? Math.floor(pt.m) : 0) + ' · ' + pt.m.toFixed(1) + '개월</span></div>' +
+    '<div class="tip-vals"><span class="tv">' + num(pt.v) + '<small>' + unit + '</small></span>' +
+      '<span class="tp">' + (pct != null ? pct.toFixed(1) + '백분위' : '백분위 없음') + '</span></div>' +
+    (pt.rec.note ? '<div class="tip-hint">' + escXML(pt.rec.note) + '</div>' : '') +
+    '<div class="tip-hint">점을 다시 누르면 닫혀요 · 기록을 고치려면 ‘기록’ 화면에서 눌러 주세요</div>';
+}
+
+/* ---------- 연간 추이 ---------- */
+function statusOf(ratio){
+  if (ratio >= 1.15) return { cls: 'fast', txt: '평균보다 빨라요', em: '🟢' };
+  if (ratio >= 0.85) return { cls: 'same', txt: '평균 속도와 비슷해요', em: '🔵' };
+  if (ratio >= 0.70) return { cls: 'slow', txt: '평균보다 조금 느려요', em: '🟡' };
+  return { cls: 'veryslow', txt: '평균보다 많이 느려요', em: '🟠' };
+}
+function annualMetric(child, kind, A, B){
+  const metric = kind === 'height' ? 'h' : 'w';
+  const va = kind === 'height' ? A.height : A.weight;
+  const vb = kind === 'height' ? B.height : B.weight;
+  if (!va || !vb) return null;
+  const days = dayDiff(A.date, B.date);
+  if (days <= 0) return null;
+  const aa = ageAt(child.birth, A.date), ab = ageAt(child.birth, B.date);
+  if (!aa || !ab || aa.exact < 0 || ab.exact < 0) return null;
+  const m0 = medianAt(metric, child.sex, aa.exact), m1v = medianAt(metric, child.sex, ab.exact);
+  if (m0 == null || m1v == null) return null;
+  const stdGain = m1v - m0;
+  if (!(stdGain > 0)) return null;
+  const gain = vb - va;
+  const annual = gain * 365.25 / days;
+  const stdAnnual = stdGain * 365.25 / days;
+  const ratio = gain / stdGain;
+  return { gain: gain, days: days, annual: annual, stdGain: stdGain, stdAnnual: stdAnnual, ratio: ratio, from: A.date, to: B.date };
+}
+function annualSegments(child){
+  const segs = [];
+  if (!child || !child.birth) return segs;
+  const recs = recordsOf(child);
+  const b = parseISO(child.birth);
+  const nowM = ageAt(child.birth, todayISO);
+  const lastM = recs.length ? ageAt(child.birth, recs[recs.length - 1].date) : null;
+  const firstM = recs.length ? ageAt(child.birth, recs[0].date) : null;
+  const topM = Math.max(nowM ? nowM.months : 0, lastM ? lastM.months : 0);
+  const maxK = Math.max(0, Math.floor(topM / 12));
+  const minK = Math.max(0, Math.floor((firstM ? firstM.months : topM) / 12));
+  for (let k = maxK; k >= minK; k--){
+    const start = addYearsClamped(b, k), end = addYearsClamped(b, k + 1);
+    const sISO = iso(start), eISO = iso(end);
+    const inSeg = recs.filter(r => r.date >= sISO && r.date < eISO);
+    const isNow = todayISO >= sISO && todayISO < eISO;
+    if (!inSeg.length && !isNow) continue;
+    let A = null, B = null, basis = '';
+    if (inSeg.length >= 2){
+      A = inSeg[0]; B = inSeg[inSeg.length - 1];
+      basis = '구간 기록';
+    } else if (inSeg.length === 1){
+      const before = recs.filter(r => r.date < sISO);
+      const prev = before.length ? before[before.length - 1] : null;
+      if (prev && dayDiff(prev.date, sISO) <= 200){
+        A = prev; B = inSeg[0];
+        basis = '직전 기록과 비교';
+      }
+    }
+    segs.push({ k: k, start: sISO, end: eISO, isNow: isNow, inSeg: inSeg, A: A, B: B, basis: basis });
+  }
+  return segs;
+}
+function renderAnnual(){
+  const child = activeChild();
+  const listEl = $('#yrList'), sumEl = $('#yrSum'), subEl = $('#yrSub');
+  if (!child || !child.birth){
+    subEl.textContent = child ? '생년월일을 넣으면 생일 기준으로 나눠 볼 수 있어요' : '아이를 등록하면 볼 수 있어요';
+    sumEl.innerHTML = '';
+    listEl.innerHTML = '<div class="empty"><div class="em">🎂</div><p>' + (child ? '생년월일을 먼저 넣어 주세요' : '아이를 먼저 등록해 주세요') + '</p>' +
+      '<div class="row"><button class="pill dark" id="yrSetKid">' + (child ? '생년월일 넣기' : '아이 등록하기') + '</button></div></div>';
+    $('#yrSetKid').onclick = () => openKidForm(child ? child.id : null);
+    $('#yrFoot').innerHTML = '';
+    return;
+  }
+  const recs = recordsOf(child);
+  subEl.innerHTML = '<b style="color:#5B6270">' + escXML(child.name) + '</b>의 생일마다 한 해를 끊어 계산해요';
+  const segs = annualSegments(child);
+
+  // 요약
+  if (recs.length >= 2){
+    const a = recs[0], z = recs[recs.length - 1];
+    const dh = (a.height && z.height) ? z.height - a.height : null;
+    const dw = (a.weight && z.weight) ? z.weight - a.weight : null;
+    sumEl.innerHTML =
+      '<div class="sum-cell"><div class="cl">기록 기간</div><div class="cv">' + fmtYM(a.date) + '~' + fmtYM(z.date) + '</div></div>' +
+      (dh != null ? '<div class="sum-cell"><div class="cl">키 총 증가</div><div class="cv">+' + dh.toFixed(1) + 'cm</div></div>' : '') +
+      (dw != null ? '<div class="sum-cell"><div class="cl">몸무게 총 증가</div><div class="cv">+' + dw.toFixed(1) + 'kg</div></div>' : '');
+  } else {
+    sumEl.innerHTML = '';
+  }
+
+  if (!segs.length){
+    listEl.innerHTML = '<div class="empty"><div class="em">📅</div><p>아직 비교할 기록이 없어요</p><p>측정을 두 번 이상 기록하면 한 해 성장 속도를 보여 드려요</p>' +
+      '<div class="row"><button class="pill dark" id="yrAddRec">기록 추가하기</button></div></div>';
+    $('#yrAddRec').onclick = () => openRecSheet(null);
+    $('#yrFoot').innerHTML = '';
+    return;
+  }
+
+  listEl.innerHTML = segs.map(sg => {
+    const yrTxt = (sg.k === 0 ? '태어난 날' : ageTextYears(sg.k * 12)) + ' → ' + ageTextYears((sg.k + 1) * 12);
+    const head = '<div class="yr-top"><div><div class="yr-title">' + yrTxt + '</div>' +
+      '<div class="yr-range">' + fmtDate(sg.start) + ' ~ ' + fmtDate(sg.end) + '</div></div>' +
+      (sg.isNow ? '<span class="yr-badge now">지금 이 구간</span>' : (sg.inSeg.length ? '' : '<span class="yr-badge">기록 없음</span>')) + '</div>';
+
+    let body = '';
+    if (!sg.A || !sg.B){
+      const msg = !sg.inSeg.length
+        ? (sg.isNow ? '이 구간에는 아직 기록이 없어요. 생일 무렵과 지금 재 두면 한 해 성장을 볼 수 있어요.'
+                    : '이 구간에는 기록이 없어요.')
+        : '비교하려면 두 번 이상 측정 기록이 필요해요. 이 구간 기록이 1개예요. 생일 앞뒤로 한 번씩 재면 좋아요.';
+      body = '<div class="yr-note"><span class="em">ℹ️</span><span>' + msg + '</span></div>';
+    } else {
+      const gap = dayDiff(sg.A.date, sg.B.date);
+      const tooShort = gap < 14;
+      const short = gap >= 14 && gap < 90;
+      const rows = ['height', 'weight'].map(mt => {
+        const d = annualMetric(child, mt, sg.A, sg.B);
+        if (!d) return '';
+        const label = mt === 'height' ? '키' : '몸무게';
+        const unit = mt === 'height' ? 'cm' : 'kg';
+        const st = statusOf(d.ratio);
+        const scaleMax = Math.max(d.annual, d.stdAnnual, 0.01) * 1.06;
+        const w1 = clamp(d.annual / scaleMax * 100, 2, 100);
+        const w2 = clamp(d.stdAnnual / scaleMax * 100, 2, 100);
+        return '<div class="mrow">' +
+          '<div class="mrow-head"><span class="ml">' + label + '</span>' +
+            '<span class="mv">' + (d.gain >= 0 ? '+' : '') + d.gain.toFixed(1) + unit + ' <span>· 1년 환산 ' + d.annual.toFixed(1) + unit + '</span></span></div>' +
+          '<div class="bars">' +
+            '<div class="bar-row"><span class="bar-lb">우리 아이</span><div class="bar-track"><div class="bar-fill" style="width:' + w1.toFixed(1) + '%;background:' + child.color + '"></div></div><span class="bar-num">' + d.annual.toFixed(1) + unit + '</span></div>' +
+            '<div class="bar-row"><span class="bar-lb">또래 평균</span><div class="bar-track"><div class="bar-fill ref" style="width:' + w2.toFixed(1) + '%"></div></div><span class="bar-num">' + d.stdAnnual.toFixed(1) + unit + '</span></div>' +
+          '</div>' +
+          '<span class="statchip ' + (short ? 'none' : st.cls) + '">' + (short ? '간격이 짧아 참고만' : st.em + ' ' + st.txt + ' (' + Math.round(d.ratio * 100) + '%)') + '</span>' +
+        '</div>';
+      }).join('');
+      if (tooShort){
+        body = '<div class="yr-note"><span class="em">ℹ️</span><span>두 기록 사이가 ' + gap + '일뿐이라 1년으로 늘려 비교하기 어려워요. ' +
+          '비교하려면 두 기록이 2주 이상 떨어져 있어야 해요. 두세 달 뒤에 한 번 더 재 보면 정확해져요.</span></div>';
+      } else if (!rows){
+        const ageB = ageAt(child.birth, sg.B.date);
+        body = '<div class="yr-note"><span class="em">ℹ️</span><span>' +
+          (ageB && ageB.exact > MAX_MONTH ? '성장도표는 만 18세 11개월까지라 이 구간은 비교 기준이 없어요.'
+            : '이 구간에서는 비교할 수 없어요. 키나 몸무게 기록이 두 번 이상 필요해요.') + '</span></div>';
+      } else if (short){
+        body = rows + '<div class="yr-note"><span class="em">ℹ️</span><span>두 기록 사이가 ' + gap + '일이라 1년으로 늘려 보면 오차가 커요. 두세 달 간격으로 재면 더 정확해요.</span></div>';
+      } else {
+        body = rows;
+      }
+    }
+    const basis = sg.A && sg.B ? '<div class="yr-range" style="margin-top:5px">' + (sg.basis === '직전 기록과 비교' ? '직전 기록과 비교 · ' : '') +
+      fmtDate(sg.A.date) + ' → ' + fmtDate(sg.B.date) + ' · ' + dayDiff(sg.A.date, sg.B.date) + '일</div>' : '';
+    return '<div class="yr-card' + (sg.isNow ? ' now' : '') + '">' + head + basis + body + '</div>';
+  }).join('');
+
+  $('#yrFoot').innerHTML = '<b>또래 평균</b>은 2017 소아청소년 성장도표의 50백분위(중앙값)가 그 나이 구간에서 늘어나는 만큼이에요. ' +
+    '같은 1년이라도 나이에 따라 표준 증가폭이 달라서, 구간마다 기준을 따로 계산했어요. 참고용이며 진단이 아니에요.';
+}
+
+/* ---------- 기록 입력 ---------- */
+function openRecSheet(id){
+  const child = activeChild();
+  if (!child){ toast('아이를 먼저 등록해 주세요'); openKidForm(null); return; }
+  if (!child.birth){ toast('생년월일을 먼저 넣어 주세요'); openKidForm(child.id); return; }
+  const editing = id ? db.records.find(r => r.id === id) : null;
+  view.selRec = editing ? editing.id : null;
+  $('#recTitle').textContent = editing ? '측정 기록 수정' : '측정 기록';
+  $('#recWho').innerHTML = '<b style="color:#5B6270">' + escXML(child.name) + '</b> · ' + (child.sex === 'f' ? '여아' : '남아') + ' · ' + child.birth.replace(/-/g, '.') + '생';
+  $('#fRecDate').value = editing ? editing.date : todayISO;
+  $('#fRecH').value = editing && editing.height ? editing.height : '';
+  $('#fRecW').value = editing && editing.weight ? editing.weight : '';
+  $('#fRecNote').value = editing ? (editing.note || '') : '';
+  $('#btnDelRec').classList.toggle('hidden', !editing);
+  $('#btnSaveRec').textContent = editing ? '저장하기' : '기록 저장하기';
+  updateRecPreview();
+  openSheet('recSheet');
+}
+function updateRecPreview(){
+  const child = activeChild();
+  const el = $('#recPreview');
+  if (!child || !child.birth){ el.innerHTML = ''; return; }
+  const date = $('#fRecDate').value;
+  const h = parseFloat($('#fRecH').value);
+  const w = parseFloat($('#fRecW').value);
+  if (!date){ el.innerHTML = '측정 날짜를 골라 주세요'; return; }
+  const age = ageAt(child.birth, date);
+  if (!age || age.exact < 0){ el.innerHTML = '<span style="color:#B4574A">생년월일보다 앞선 날짜예요</span>'; return; }
+  const bits = [];
+  bits.push('측정일 기준 <b style="color:#5B6270">' + ageText(age.months) + ' (' + age.months + '개월)</b>');
+  if (isFinite(h) && h > 0){
+    const p = percentileOf('h', child.sex, age.exact, h);
+    if (p != null) bits.push('키 ' + p.toFixed(1) + '백분위');
+  }
+  if (isFinite(w) && w > 0){
+    const p = percentileOf('w', child.sex, age.exact, w);
+    if (p != null) bits.push('몸무게 ' + p.toFixed(1) + '백분위');
+  }
+  if (isFinite(h) && isFinite(w) && h > 0 && w > 0 && age.exact >= 24){
+    const bmi = Math.round(w / Math.pow(h / 100, 2) * 10) / 10;
+    const p = percentileOf('b', child.sex, age.exact, bmi);
+    if (p != null) bits.push('BMI ' + bmi + ' (' + p.toFixed(1) + '백분위)');
+  }
+  if (age.exact > MAX_MONTH) bits.push('<span style="color:#B4574A">도표 범위(만 18세 11개월)를 넘어 백분위는 계산되지 않아요</span>');
+  el.innerHTML = bits.join(' · ');
+}
+function saveRec(){
+  const child = activeChild();
+  if (!child || !child.birth) return;
+  const date = $('#fRecDate').value;
+  const h = parseFloat($('#fRecH').value);
+  const w = parseFloat($('#fRecW').value);
+  const note = $('#fRecNote').value.trim().slice(0, 120);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('측정 날짜를 골라 주세요'); return; }
+  if (date > todayISO){ toast('오늘 이후 날짜는 넣을 수 없어요'); return; }
+  if (date < child.birth){ toast('생년월일보다 앞선 날짜예요'); return; }
+  const hasH = isFinite(h) && h > 0, hasW = isFinite(w) && w > 0;
+  if (!hasH && !hasW){ toast('키나 몸무게 중 하나는 넣어 주세요'); return; }
+  if (hasH && (h < 20 || h > 260)){ toast('키는 20~260cm 사이로 넣어 주세요'); return; }
+  if (hasW && (w < 0.5 || w > 250)){ toast('몸무게는 0.5~250kg 사이로 넣어 주세요'); return; }
+
+  const payload = {
+    childId: child.id, date: date,
+    height: hasH ? Math.round(h * 10) / 10 : null,
+    weight: hasW ? Math.round(w * 10) / 10 : null,
+    note: note
+  };
+  if (view.selRec){
+    const rec = db.records.find(r => r.id === view.selRec);
+    if (rec){
+      Object.assign(rec, payload);
+      save();
+      closeSheet($('#recSheet'));
+      render();
+      toast('기록을 고쳤어요');
+      return;
+    }
+  }
+  // 같은 날짜 기록이 있으면 새로 쌓지 않고 그 기록을 고친다
+  const same = db.records.find(r => r.childId === child.id && r.date === date);
+  if (same){
+    Object.assign(same, payload);
+    save();
+    closeSheet($('#recSheet'));
+    render();
+    toast('같은 날짜 기록을 새 값으로 고쳤어요');
+    return;
+  }
+  db.records.push(Object.assign({ id: uid(), createdAt: Date.now() }, payload));
+  save();
+  closeSheet($('#recSheet'));
+  render();
+  toast('기록을 저장했어요');
+}
+function deleteRec(){
+  if (!view.selRec) return;
+  const rec = db.records.find(r => r.id === view.selRec);
+  if (!rec) return;
+  if (!confirm(fmtDate(rec.date) + ' 기록을 지울까요?')) return;
+  db.records = db.records.filter(r => r.id !== rec.id);
+  save();
+  closeSheet($('#recSheet'));
+  render();
+  toast('기록을 지웠어요');
+}
+
+/* ---------- 아이 관리 ---------- */
+function updateSampleNote(){
+  const note = $('#sampleNote');
+  if (note) note.classList.toggle('hidden', !db.settings.sampled);
+}
+function openKids(){
+  renderKidList();
+  updateSampleNote();
+  openSheet('kidSheet');
+}
+function renderKidList(){
+  const el = $('#kidList');
+  if (!db.children.length){
+    el.innerHTML = '<div class="empty"><div class="em">🧒</div><p>등록된 아이가 없어요</p><p>아래에서 아이를 추가해 주세요</p></div>';
+    return;
+  }
+  el.innerHTML = db.children.map(c => {
+    const age = c.birth ? ageAt(c.birth, todayISO) : null;
+    const n = db.records.filter(r => r.childId === c.id).length;
+    const meta = (c.birth
+      ? (c.sex === 'f' ? '여아' : '남아') + ' · ' + c.birth.replace(/-/g, '.') + ' (' + ageText(age ? age.months : null) + ')'
+      : (c.sex === 'f' ? '여아' : '남아') + ' · 생년월일 미등록') + ' · 기록 ' + n + '개';
+    return '<button class="kid-row" data-kidrow="' + c.id + '">' +
+      '<span class="kid-av" style="background:' + tintOf(c.color) + '">' + kidEmoji(c) + '</span>' +
+      '<span class="kid-meta"><b>' + escXML(c.name) + '</b><span>' + meta + '</span></span>' +
+      '<span class="kid-go">수정</span></button>';
+  }).join('');
+  $$('#kidList .kid-row').forEach(b => { b.onclick = () => openKidForm(b.dataset.kidrow); });
+}
+function openKidForm(id){
+  const c = id ? kidById(id) : null;
+  view.editKid = c ? c.id : null;
+  $('#kidFormTitle').textContent = c ? '아이 정보 수정' : '아이 추가';
+  $('#fKidName').value = c ? c.name : '';
+  $('#fKidBirth').value = c ? (c.birth || '') : '';
+  view.formSex = c ? c.sex : 'm';
+  view.formColor = c ? c.color : KID_COLORS[db.children.length % KID_COLORS.length];
+  renderKidFormBits();
+  $('#btnDelKid').classList.toggle('hidden', !c);
+  openSheet('kidForm');
+  setTimeout(() => { try{ $('#fKidName').focus(); }catch(e){} }, 260);
+}
+function renderKidFormBits(){
+  $$('#fKidSex .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.sex === view.formSex));
+  $('#fKidColor').innerHTML = KID_COLORS.map(cl =>
+    '<button type="button" class="sw' + (cl === view.formColor ? ' on' : '') + '" data-color="' + cl + '" style="background:' + cl + '" aria-label="색 ' + cl + '"></button>'
+  ).join('');
+  $$('#fKidColor .sw').forEach(b => { b.onclick = () => { view.formColor = b.dataset.color; renderKidFormBits(); }; });
+}
+function saveKid(){
+  const name = $('#fKidName').value.trim().slice(0, 12);
+  db.settings.sampled = false;   // 직접 손댄 뒤에는 예시 안내를 감춘다
+  const birth = $('#fKidBirth').value;
+  if (!name){ toast('이름을 넣어 주세요'); return; }
+  if (birth && !/^\d{4}-\d{2}-\d{2}$/.test(birth)){ toast('생년월일을 확인해 주세요'); return; }
+  if (birth && birth > todayISO){ toast('생년월일이 오늘보다 뒤예요'); return; }
+  if (view.editKid){
+    const c = kidById(view.editKid);
+    if (!c) return;
+    c.name = name; c.sex = view.formSex; c.birth = birth; c.color = view.formColor;
+    save();
+    closeSheet($('#kidForm'));
+    renderKidList();
+    updateSampleNote();
+    render();
+    if (!birth) toast('생년월일을 넣으면 백분위가 계산돼요');
+    else toast('아이 정보를 저장했어요');
+    return;
+  }
+  const c = sanitizeChild({ id: uidKid(), name: name, sex: view.formSex, birth: birth, color: view.formColor, createdAt: Date.now() });
+  if (!c){ toast('이름을 넣어 주세요'); return; }
+  db.children.push(c);
+  view.child = c.id;
+  save();
+  closeSheet($('#kidForm'));
+  renderKidList();
+  updateSampleNote();
+  render();
+  toast(c.birth ? c.name + ' 등록 완료' : '생년월일을 넣으면 백분위가 계산돼요');
+}
+function deleteKid(){
+  if (!view.editKid) return;
+  const c = kidById(view.editKid);
+  if (!c) return;
+  const n = db.records.filter(r => r.childId === c.id).length;
+  if (!confirm(c.name + ' 정보와 기록 ' + n + '개를 지울까요? 되돌릴 수 없어요.')) return;
+  db.children = db.children.filter(x => x.id !== c.id);
+  db.records = db.records.filter(r => r.childId !== c.id);
+  view.child = db.children[0] ? db.children[0].id : '';
+  save();
+  closeSheet($('#kidForm'));
+  closeSheet($('#kidSheet'));
+  render();
+  toast('아이 정보를 지웠어요');
+}
+
+/* ---------- 백업 ---------- */
+function exportPayload(){
+  return {
+    app: 'growth-calendar', version: 1,
+    exportedAt: new Date().toISOString(),
+    children: db.children, records: db.records
+  };
+}
+function exportJson(){
+  const text = JSON.stringify(exportPayload(), null, 2);
+  const name = '성장캘린더-백업-' + todayISO + '.json';
+  try{
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast('백업 파일을 내려받았어요');
+  }catch(e){
+    console.warn(e);
+    toast('파일 저장이 막혀 있어요. ‘백업 JSON 복사’를 써 주세요.');
+  }
+}
+async function copyJson(){
+  const text = JSON.stringify(exportPayload(), null, 2);
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('백업 JSON을 복사했어요');
+    return;
+  }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(err){ ok = false; }
+  ta.remove();
+  toast(ok ? '백업 JSON을 복사했어요' : '복사가 막혔어요. ‘JSON으로 내보내기’를 써 주세요.');
+}
+function importJson(text){
+  let parsed;
+  try{ parsed = JSON.parse(text); }
+  catch(e){ toast('JSON 파일을 읽지 못했어요'); return; }
+  let inKids = [], inRecs = null;
+  if (Array.isArray(parsed)){
+    inRecs = parsed;
+  } else if (parsed && typeof parsed === 'object'){
+    inKids = Array.isArray(parsed.children) ? parsed.children : [];
+    inRecs = Array.isArray(parsed.records) ? parsed.records : (Array.isArray(parsed.measurements) ? parsed.measurements : null);
+  }
+  if (!inRecs && !inKids.length){ toast('이 앱의 백업 파일이 아니에요'); return; }
+
+  // 자리표시 아이(이름만 있는 기본 아이)만 있으면 백업 아이 목록으로 갈아 끼운다
+  const placeholder = db.children.length === 1 && db.children[0].name === DEFAULT_KID_NAME &&
+    !db.children[0].birth && db.records.filter(r => r.childId === db.children[0].id).length === 0;
+  if (placeholder && inKids.length){
+    // 자리표시 아이는 기록이 없으므로 그대로 목록에서 빠지면 된다
+    db.children = [];
+  }
+  const idMap = {};
+  let kidsAdded = 0;
+  inKids.forEach(raw => {
+    const c = sanitizeChild(raw);
+    if (!c) return;
+    let hit = db.children.find(x => x.id === c.id) ||
+      db.children.find(x => x.name === c.name && x.birth === c.birth && x.sex === c.sex);
+    if (!hit){ db.children.push(c); hit = c; kidsAdded++; }
+    idMap[String(raw.id || c.id)] = hit.id;
+    idMap[c.id] = hit.id;
+  });
+  if (!db.children.length && inRecs && inRecs.length){
+    const c = sanitizeChild({ id: uidKid(), name: DEFAULT_KID_NAME, sex: 'm', birth: '', color: KID_COLORS[0], createdAt: Date.now() });
+    db.children.push(c);
+  }
+  const fallback = db.children[0] ? db.children[0].id : null;
+  const ids = new Set(db.children.map(c => c.id));
+  let recAdded = 0, recSkipped = 0;
+  (inRecs || []).forEach(raw => {
+    if (!raw || typeof raw !== 'object') return;
+    const childId = idMap[String(raw.childId || raw.kidId || '')] || fallback;
+    const r = sanitizeRecord(Object.assign({}, raw, { childId: childId }), ids);
+    if (!r){ recSkipped++; return; }
+    const dup = db.records.some(x => x.childId === r.childId && x.date === r.date &&
+      x.height === r.height && x.weight === r.weight);
+    if (dup){ recSkipped++; return; }
+    db.records.push(r);
+    recAdded++;
+  });
+  if (!db.children.length){
+    db.children = [sanitizeChild({ id: uidKid(), name: DEFAULT_KID_NAME, sex: 'm', birth: '', color: KID_COLORS[0], createdAt: Date.now() })];
+  }
+  view.child = activeChild() ? activeChild().id : '';
+  save();
+  render();
+  toast('아이 ' + kidsAdded + '명 · 기록 ' + recAdded + '개를 더했어요' + (recSkipped ? ' (겹친 ' + recSkipped + '개는 건너뜀)' : ''));
+  closeSheet($('#menuSheet'));
+}
+function resetAll(){
+  if (!confirm('모든 측정 기록을 지울까요? 아이 정보는 그대로 남아요.')) return;
+  db.records = [];
+  save();
+  render();
+  closeSheet($('#menuSheet'));
+  toast('모든 기록을 지웠어요');
+}
+
+/* ---------- 샘플 데이터 ---------- */
+function addSamples(){
+  const samples = [
+    { name: '서준', sex: 'm', months: 68, hf: 1.005, hd: 1.1, wf: 0.99, wd: 0.30, color: KID_COLORS[0], at: [1, 3, 6, 9, 12, 15, 18, 24, 30, 36, 42, 48, 54, 60, 66, 68], notes: { 36: '유치원 신체검사', 60: '예방접종 날' } },
+    { name: '하윤', sex: 'f', months: 41, hf: 1.008, hd: 0.2, wf: 1.0, wd: 0.05, color: KID_COLORS[1], at: [2, 5, 8, 12, 18, 24, 30, 36, 41], notes: { 24: '돌 지나서', 36: '어린이집 검진' } }
+  ];
+  let addedRec = 0, addedKid = 0;
+  const today = new Date();
+  samples.forEach(s => {
+    let c = db.children.find(x => x.name === s.name);
+    if (!c){
+      const birth = addMonthsClamped(today, -s.months);
+      c = sanitizeChild({ id: uidKid(), name: s.name, sex: s.sex, birth: iso(birth), color: s.color || KID_COLORS[db.children.length % KID_COLORS.length], createdAt: Date.now() + addedKid });
+      db.children.push(c);
+      addedKid++;
+    }
+    if (!c.birth) return;
+    s.at.forEach(m => {
+      const d = addMonthsClamped(parseISO(c.birth), m);
+      if (d > today) return;
+      const dISO = iso(d);
+      const hm = medianAt('h', c.sex, m), wm = medianAt('w', c.sex, m);
+      if (hm == null || wm == null) return;
+      // 또래 중앙값에 아주 작은 개인차 + 나이에 따라 조금씩 벌어지는 성장 차이를 더해 현실적인 예시로
+      const wig = Math.sin(m * 0.37) * 0.0022;
+      const ageY = Math.max(0, (m - 24) / 12);   // 돌 지난 뒤부터 조금씩 벌어지는 차이
+      const height = Math.round((hm * s.hf + (s.hd || 0) * ageY) * (1 + wig) * 10) / 10;
+      const weight = Math.round((wm * s.wf + (s.wd || 0) * ageY) * (1 + Math.cos(m * 0.29) * 0.004) * 10) / 10;
+      if (db.records.some(r => r.childId === c.id && r.date === dISO)) return;
+      db.records.push({ id: uid(), childId: c.id, date: dISO, height: height, weight: weight, note: s.notes[m] || '', createdAt: Date.now() });
+      addedRec++;
+    });
+  });
+  // 이름만 있는 자리표시 아이 정리
+  const ph = db.children.filter(x => x.name === DEFAULT_KID_NAME && !x.birth && db.records.filter(r => r.childId === x.id).length === 0);
+  if (ph.length && db.children.length > ph.length) db.children = db.children.filter(x => ph.indexOf(x) < 0);
+  view.child = db.children[0] ? db.children[0].id : '';
+  db.settings.sampled = true;
+  save();
+  render();
+  closeSheet($('#menuSheet'));
+  toast(addedRec ? '샘플 기록 ' + addedRec + '개를 넣었어요' : '이미 샘플이 들어 있어요');
+}
+
+/* ---------- 메뉴 ---------- */
+function renderMenuStats(){
+  const nRec = db.records.length;
+  $('#menuStats').innerHTML =
+    '<div class="stat-box"><b>' + db.children.length + '</b><span>아이</span></div>' +
+    '<div class="stat-box"><b>' + nRec + '</b><span>측정 기록</span></div>' +
+    '<div class="stat-box"><b>' + (db.children.filter(c => c.birth).length) + '</b><span>생년월일 등록</span></div>';
+  $('#srcNote').innerHTML =
+    '<b>백분위 계산 근거</b><br>질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」 공식 데이터 테이블의 성별·월령별 L·M·S 값(신장·체중 0~227개월, BMI 24~227개월)을 그대로 넣어 계산했어요. ' +
+    '0~35개월은 WHO 성장기준, 36개월부터는 국내 조사 자료예요.<br>' +
+    '자료: 소아청소년 성장도표 누리집(knhanes.kdca.go.kr) · 공공누리 제2유형(출처표시, 비상업적 이용)<br>' +
+    '계산: Z = ((측정값/M)^L − 1) ÷ (L×S), 백분위 = 표준정규분포 누적확률 × 100 (개월 사이는 선형 보간)';
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  const child = activeChild();
+  if (child && view.child !== child.id) view.child = child.id;
+  if (!child) view.child = '';
+  renderKidBar();
+  $('#viewRecords').classList.toggle('hidden', view.tab !== 'records');
+  $('#viewChart').classList.toggle('hidden', view.tab !== 'chart');
+  $('#viewAnnual').classList.toggle('hidden', view.tab !== 'annual');
+  $$('#viewSeg button').forEach(b => {
+    const on = b.dataset.view === view.tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  renderHero();
+  renderRecords();
+  if (view.tab === 'chart') renderChart();
+  if (view.tab === 'annual') renderAnnual();
+  const cta = $('#ctaAdd');
+  cta.textContent = (child && child.birth) ? '+ 측정 기록하기' : '+ 아이 등록하기';
+  cta.onclick = () => { (child && child.birth) ? openRecSheet(null) : openKidForm(child ? child.id : null); };
+}
+
+/* ---------- 이벤트 ---------- */
+$('#viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if (!b) return;
+  view.tab = b.dataset.view;
+  view.selPoint = null;
+  render();
+});
+$('#metricSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-metric]');
+  if (!b) return;
+  view.metric = b.dataset.metric;
+  view.selPoint = null;
+  renderChart();
+});
+$('#btnAddRec').onclick = () => openRecSheet(null);
+$('#btnSaveRec').onclick = saveRec;
+$('#btnDelRec').onclick = deleteRec;
+['fRecDate', 'fRecH', 'fRecW'].forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('input', updateRecPreview);
+  el.addEventListener('change', updateRecPreview);
+});
+$('#btnMenu').onclick = () => { renderMenuStats(); openSheet('menuSheet'); };
+$('#menuExport').onclick = exportJson;
+$('#menuCopy').onclick = copyJson;
+$('#menuImport').onclick = () => $('#importInput').click();
+$('#menuKids').onclick = () => { closeSheet($('#menuSheet')); openKids(); };
+$('#menuSample').onclick = addSamples;
+$('#menuReset').onclick = resetAll;
+$('#importInput').addEventListener('change', ev => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => importJson(String(reader.result || ''));
+  reader.readAsText(f);
+  ev.target.value = '';
+});
+$('#kidSheet').addEventListener('click', e => {
+  if (e.target.closest('#btnAddKid')) openKidForm(null);
+});
+$('#btnSaveKid').onclick = saveKid;
+$('#btnDelKid').onclick = deleteKid;
+$('#fKidSex').addEventListener('click', e => {
+  const b = e.target.closest('.lang-btn');
+  if (!b) return;
+  view.formSex = b.dataset.sex;
+  renderKidFormBits();
+});
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (view.tab === 'chart') renderChart(); }, 160);
+});
+
+/* ---------- 시작 ---------- */
+load();
+view.child = (db.settings.lastChild && kidById(db.settings.lastChild))
+  ? db.settings.lastChild
+  : (db.children[0] ? db.children[0].id : '');
+render();
+window.__gc = { db: db, view: view, render: render, percentileOf: percentileOf, ageAt: ageAt, addSamples: addSamples, exportPayload: exportPayload };
+})();
+</script>
+</body>
+</html>
