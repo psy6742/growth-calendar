@@ -671,7 +671,7 @@ function zFromValue(L, M, S, x){
 }
 const METRIC_OFF = { h: 0, w: 0, b: 24 };
 function lmsRows(metric, sex){ return LMS[metric][sex === 'f' ? 'f' : 'm']; }
-// 개월수 선형 보간으로 L·M·S 구하기 (도표 범위 밖이면 null)
+// 성장 곡선용: 개월 사이를 선형 보간한 L·M·S (곡선을 매끄럽게 잇기 위한 것으로, 백분위 계산에는 쓰지 않음)
 function lmsAt(metric, sex, month){
   const rows = lmsRows(metric, sex);
   const off = METRIC_OFF[metric];
@@ -681,14 +681,21 @@ function lmsAt(metric, sex, month){
   const t = idx - i0, a = rows[i0], b = rows[i1];
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
+// 완료된 정수 개월의 L·M·S 행 그대로 (도표 범위 밖이면 null)
+function lmsRowAt(metric, sex, month){
+  const rows = lmsRows(metric, sex);
+  const idx = Math.floor(month) - METRIC_OFF[metric];
+  if (!isFinite(idx) || idx < 0 || idx > rows.length - 1) return null;
+  return rows[idx];
+}
 // 50백분위(중앙값) 값 — 연간 표준 증가폭 계산에 사용
 function medianAt(metric, sex, month){
   const p = lmsAt(metric, sex, clamp(month, METRIC_OFF[metric], MAX_MONTH));
   return p ? p[1] : null;
 }
-// 값 → 백분위(%). 도표 범위 밖이면 null
+// 값 → 백분위(%). 질병관리청 공식 측정계산기와 같이 완료된 정수 개월(개월수)의 L·M·S로 계산. 도표 범위 밖이면 null
 function percentileOf(metric, sex, month, value){
-  const p = lmsAt(metric, sex, month);
+  const p = lmsRowAt(metric, sex, month);
   if (!p || !(value > 0)) return null;
   const z = zFromValue(p[0], p[1], p[2], value);
   if (!isFinite(z)) return null;
@@ -705,16 +712,19 @@ function addMonthsClamped(d, n){
 }
 function addYearsClamped(d, n){ return addMonthsClamped(d, n * 12); }
 const dayDiff = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
-// 만 개월수: 완료 개월 + 다음 개월까지의 진행률(0~1)
+// 만 개월수: 질병관리청 측정계산기의 '개월수'와 같은 완료 정수 개월 + 다음 개월까지의 진행률(0~1)
 function ageAt(birthISO, dateISO){
   if (!birthISO || !dateISO) return null;
   const b = parseISO(birthISO), d = parseISO(dateISO);
   if (d < b) return { months: -1, frac: 0, exact: -1 };
+  // 완료 개월 = (연·월 차이) − (측정일이 생년월일의 '일'보다 앞서면 1)
   let total = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
-  if (addMonthsClamped(b, total) > d) total -= 1;
-  const anchor = addMonthsClamped(b, total);
+  if (d.getDate() < b.getDate()) total -= 1;
+  if (total < 0) total = 0;
+  const anchor = addMonthsClamped(b, total);   // 지금 개월이 완료된 날
   const next = addMonthsClamped(b, total + 1);
-  const frac = next > anchor ? (d - anchor) / (next - anchor) : 0;
+  let frac = next > anchor ? (d - anchor) / (next - anchor) : 0;
+  frac = clamp(frac, 0, 0.9999);
   return { months: total, frac: frac, exact: total + frac };
 }
 function ageText(months){
@@ -873,20 +883,20 @@ document.addEventListener('keydown', e => {
 function statsOf(child, rec){
   if (!child || !child.birth || !rec) return null;
   const age = ageAt(child.birth, rec.date);
-  if (!age || age.exact < 0) return { age: age, out: true };
-  if (age.exact > MAX_MONTH) return { age: age, out: true };
+  if (!age || age.months < 0) return { age: age, out: true };
+  if (age.months > MAX_MONTH) return { age: age, out: true };
   const out = { age: age, out: false, height: null, weight: null, bmi: null };
   if (rec.height) {
-    const p = percentileOf('h', child.sex, age.exact, rec.height);
+    const p = percentileOf('h', child.sex, age.months, rec.height);
     if (p != null) out.height = { v: rec.height, pct: p };
   }
   if (rec.weight) {
-    const p = percentileOf('w', child.sex, age.exact, rec.weight);
+    const p = percentileOf('w', child.sex, age.months, rec.weight);
     if (p != null) out.weight = { v: rec.weight, pct: p };
   }
-  if (rec.height && rec.weight && age.exact >= 24) {
+  if (rec.height && rec.weight && age.months >= 24) {
     const bmi = Math.round((rec.weight / Math.pow(rec.height / 100, 2)) * 10) / 10;
-    const p = percentileOf('b', child.sex, age.exact, bmi);
+    const p = percentileOf('b', child.sex, age.months, bmi);
     if (p != null) out.bmi = { v: bmi, pct: p };
   }
   return out;
@@ -1457,7 +1467,7 @@ function renderAnnual(){
       } else if (!rows){
         const ageB = ageAt(child.birth, sg.B.date);
         body = '<div class="yr-note"><span class="em">ℹ️</span><span>' +
-          (ageB && ageB.exact > MAX_MONTH ? '성장도표는 만 18세 11개월까지라 이 구간은 비교 기준이 없어요.'
+          (ageB && ageB.months > MAX_MONTH ? '성장도표는 만 18세 11개월까지라 이 구간은 비교 기준이 없어요.'
             : '이 구간에서는 비교할 수 없어요. 키나 몸무게 기록이 두 번 이상 필요해요.') + '</span></div>';
       } else if (short){
         body = rows + '<div class="yr-note"><span class="em">ℹ️</span><span>두 기록 사이가 ' + gap + '일이라 1년으로 늘려 보면 오차가 커요. 두세 달 간격으로 재면 더 정확해요.</span></div>';
@@ -1501,23 +1511,23 @@ function updateRecPreview(){
   const w = parseFloat($('#fRecW').value);
   if (!date){ el.innerHTML = '측정 날짜를 골라 주세요'; return; }
   const age = ageAt(child.birth, date);
-  if (!age || age.exact < 0){ el.innerHTML = '<span style="color:#B4574A">생년월일보다 앞선 날짜예요</span>'; return; }
+  if (!age || age.months < 0){ el.innerHTML = '<span style="color:#B4574A">생년월일보다 앞선 날짜예요</span>'; return; }
   const bits = [];
   bits.push('측정일 기준 <b style="color:#5B6270">' + ageText(age.months) + ' (' + age.months + '개월)</b>');
   if (isFinite(h) && h > 0){
-    const p = percentileOf('h', child.sex, age.exact, h);
+    const p = percentileOf('h', child.sex, age.months, h);
     if (p != null) bits.push('키 ' + p.toFixed(1) + '백분위');
   }
   if (isFinite(w) && w > 0){
-    const p = percentileOf('w', child.sex, age.exact, w);
+    const p = percentileOf('w', child.sex, age.months, w);
     if (p != null) bits.push('몸무게 ' + p.toFixed(1) + '백분위');
   }
-  if (isFinite(h) && isFinite(w) && h > 0 && w > 0 && age.exact >= 24){
+  if (isFinite(h) && isFinite(w) && h > 0 && w > 0 && age.months >= 24){
     const bmi = Math.round(w / Math.pow(h / 100, 2) * 10) / 10;
-    const p = percentileOf('b', child.sex, age.exact, bmi);
+    const p = percentileOf('b', child.sex, age.months, bmi);
     if (p != null) bits.push('BMI ' + bmi + ' (' + p.toFixed(1) + '백분위)');
   }
-  if (age.exact > MAX_MONTH) bits.push('<span style="color:#B4574A">도표 범위(만 18세 11개월)를 넘어 백분위는 계산되지 않아요</span>');
+  if (age.months > MAX_MONTH) bits.push('<span style="color:#B4574A">도표 범위(만 18세 11개월)를 넘어 백분위는 계산되지 않아요</span>');
   el.innerHTML = bits.join(' · ');
 }
 function saveRec(){
@@ -1840,7 +1850,7 @@ function renderMenuStats(){
     '<b>백분위 계산 근거</b><br>질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」 공식 데이터 테이블의 성별·월령별 L·M·S 값(신장·체중 0~227개월, BMI 24~227개월)을 그대로 넣어 계산했어요. ' +
     '0~35개월은 WHO 성장기준, 36개월부터는 국내 조사 자료예요.<br>' +
     '자료: 소아청소년 성장도표 누리집(knhanes.kdca.go.kr) · 공공누리 제2유형(출처표시, 비상업적 이용)<br>' +
-    '계산: Z = ((측정값/M)^L − 1) ÷ (L×S), 백분위 = 표준정규분포 누적확률 × 100 (개월 사이는 선형 보간)';
+    '계산: Z = ((측정값/M)^L − 1) ÷ (L×S), 백분위 = 표준정규분포 누적확률 × 100 (질병관리청 공식 측정계산기와 똑같이 완료된 정수 개월(개월수)의 L·M·S를 그대로 사용)';
 }
 
 /* ---------- 렌더 ---------- */
